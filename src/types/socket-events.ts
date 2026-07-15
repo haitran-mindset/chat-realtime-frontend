@@ -1,0 +1,66 @@
+import type { Message } from "./message";
+import type { RoomListItem } from "./room";
+import type { OnlineUser } from "./user";
+
+/** Payloads for server → client events */
+export interface ServerToClientEvents {
+  rooms_list: (list: RoomListItem[]) => void;
+  moved_to_general: (payload: { roomId: string }) => void;
+  room_created: (data: { roomId: string; roomName: string; createdBy: string }) => void;
+  room_renamed: (data: { roomId: string; oldName: string; newName: string }) => void;
+  room_deleted: (data: { roomId: string; roomName: string; deletedBy: string }) => void;
+  room_history: (data: { roomId: string; messages: Message[] }) => void;
+  online_users: (users: OnlineUser[]) => void;
+  message: (data: Message & { roomId?: string }) => void;
+  private_message: (data: Message & { targetUserId?: string }) => void;
+  room_message: (data: Message & { roomId: string }) => void;
+  user_joined_room: (data: { userId: string; username: string; roomId: string; timestamp?: string }) => void;
+  user_left_room: (data: { userId: string; username: string; roomId: string; timestamp?: string }) => void;
+  typing: (data: { userId: string; username: string; roomId?: string; isTyping: boolean }) => void;
+  room_error: (data: { action: string; message: string }) => void;
+  profile_updated: (data: { userId: string; username: string; avatar: string; bio?: string }) => void;
+}
+
+/** Payloads for client → server events */
+export interface ClientToServerEvents {
+  get_rooms: () => void;
+  join_room: (payload: { userId: string; username: string; avatar?: string; roomId: string }) => void;
+  leave_room: (payload: { roomId: string }) => void;
+  get_room_history: (payload: { roomId: string }) => void;
+  get_online_users: () => void;
+  message: (payload: { userId: string; username: string; avatar?: string; message: string }) => void;
+  private_message: (payload: {
+    userId: string;
+    username: string;
+    avatar?: string;
+    message: string;
+    targetUserId: string;
+  }) => void;
+  room_message: (payload: {
+    userId: string;
+    username: string;
+    avatar?: string;
+    message: string;
+    roomId: string;
+  }) => void;
+  typing: (payload: {
+    userId: string;
+    username: string;
+    roomId: string | null;
+    isTyping: boolean;
+  }) => void;
+  create_room: (payload: { roomName: string }) => void;
+  rename_room: (payload: { roomId: string; newName: string }) => void;
+  delete_room: (payload: { roomId: string }) => void;
+  update_profile: (payload: { userId: string; username: string; avatar: string; bio?: string }) => void;
+  /**
+   * Batch multiple client→server events into a single network request.
+   * Each item stores original event name and its positional args.
+   */
+  batch: (payload: {
+    items: Array<{
+      event: Exclude<keyof ClientToServerEvents, "batch">;
+      args: unknown[];
+    }>;
+  }) => void;
+}
