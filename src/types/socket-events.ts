@@ -5,7 +5,7 @@ import type { OnlineUser } from "./user";
 /** Payloads for server → client events */
 export interface ServerToClientEvents {
   rooms_list: (list: RoomListItem[]) => void;
-  moved_to_general: (payload: { roomId: string }) => void;
+  moved_to_general: (payload: { roomId: string; reason?: string }) => void;
   room_created: (data: { roomId: string; roomName: string; createdBy: string }) => void;
   room_renamed: (data: { roomId: string; oldName: string; newName: string }) => void;
   room_deleted: (data: { roomId: string; roomName: string; deletedBy: string }) => void;

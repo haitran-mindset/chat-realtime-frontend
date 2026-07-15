@@ -91,11 +91,13 @@ export function useChatSocketState({
 
   useEffect(() => {
     if (!socket) return;
-    socket.on("moved_to_general", () => {
+    socket.on("moved_to_general", (data) => {
       setCurrentRoom("general");
-      toast.error("Removed from room", {
-        description: "You were removed from the room or it was deleted",
-      });
+      if (data?.reason === "kick") {
+        toast.error("Removed from room", {
+          description: "You were kicked from the room by the owner",
+        });
+      }
     });
     return () => {
       socket.off("moved_to_general");
