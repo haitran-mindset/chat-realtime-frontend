@@ -9,4 +9,6 @@ export interface Room {
 export interface RoomListItem {
   id: string;
   name: string;
+  createdBy: string;
+  isPrivate: boolean;
 }

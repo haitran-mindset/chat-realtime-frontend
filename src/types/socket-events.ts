@@ -19,6 +19,14 @@ export interface ServerToClientEvents {
   typing: (data: { userId: string; username: string; roomId?: string; isTyping: boolean }) => void;
   room_error: (data: { action: string; message: string }) => void;
   profile_updated: (data: { userId: string; username: string; avatar: string; bio?: string }) => void;
+  friends_list: (data: {
+    friends: Array<{ userId: string; username: string; avatar: string; bio?: string; status: 'ONLINE' | 'OFFLINE' }>;
+    pendingSent: Array<{ userId: string; username: string; avatar: string; bio?: string }>;
+    pendingReceived: Array<{ userId: string; username: string; avatar: string; bio?: string }>;
+  }) => void;
+  private_history: (data: { targetUserId: string; messages: Message[] }) => void;
+  friend_request_received: (data: { userId: string; username: string; avatar: string }) => void;
+  friend_request_accepted: (data: { userId: string; username: string }) => void;
 }
 
 /** Payloads for client → server events */
@@ -52,7 +60,14 @@ export interface ClientToServerEvents {
   create_room: (payload: { roomName: string }) => void;
   rename_room: (payload: { roomId: string; newName: string }) => void;
   delete_room: (payload: { roomId: string }) => void;
+  exit_room: (payload: { roomId: string }) => void;
+  kick_member: (payload: { roomId: string; targetUserId: string }) => void;
   update_profile: (payload: { userId: string; username: string; avatar: string; bio?: string }) => void;
+  send_friend_request: (payload: { targetUserId: string }) => void;
+  respond_to_friend_request: (payload: { targetUserId: string; action: 'accept' | 'decline' }) => void;
+  remove_friend: (payload: { targetUserId: string }) => void;
+  get_friends: () => void;
+  get_private_history: (payload: { targetUserId: string }) => void;
   /**
    * Batch multiple client→server events into a single network request.
    * Each item stores original event name and its positional args.
@@ -64,3 +79,4 @@ export interface ClientToServerEvents {
     }>;
   }) => void;
 }
+

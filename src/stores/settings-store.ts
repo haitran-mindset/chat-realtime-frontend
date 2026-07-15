@@ -5,6 +5,7 @@ export interface ProfileFormState {
   username: string;
   avatar: string;
   bio: string;
+  role: 'USER' | 'ADMIN';
 }
 
 const SETTINGS_CACHE_KEY = "ws_settings_profile";
@@ -36,8 +37,10 @@ interface SettingsState extends ProfileFormState {
   setUsername: (username: string) => void;
   setAvatar: (avatar: string) => void;
   setBio: (bio: string) => void;
+  setRole: (role: 'USER' | 'ADMIN') => void;
   setProfile: (profile: Partial<ProfileFormState>) => void;
   hydrateFromServer: (profile: Partial<ProfileFormState>) => void;
+  reset: () => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -46,10 +49,12 @@ export const useSettingsStore = create<SettingsState>()(
       username: "",
       avatar: "",
       bio: "",
+      role: 'USER' as 'USER' | 'ADMIN',
 
       setUsername: (username) => set({ username }),
       setAvatar: (avatar) => set({ avatar }),
       setBio: (bio) => set({ bio }),
+      setRole: (role) => set({ role }),
 
       setProfile: (profile) =>
         set((state) => ({
@@ -62,9 +67,12 @@ export const useSettingsStore = create<SettingsState>()(
           ...state,
           ...profile,
         })),
+
+      reset: () => set({ username: "", avatar: "", bio: "", role: 'USER' }),
     }),
     {
       name: SETTINGS_CACHE_KEY,
+      // role is NOT persisted — always fetched fresh from server on connect
       partialize: (s) => ({ username: s.username, avatar: s.avatar, bio: s.bio }),
     }
   )

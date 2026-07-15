@@ -8,7 +8,7 @@ import {
 import type { ClientToServerEvents } from "@/types/socket-events";
 import { SocketManager, type TypedSocket } from "@/lib/socket-manager";
 
-const SOCKET_URL = "http://localhost:3001";
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:3001";
 
 export type EmitSafe = <K extends keyof ClientToServerEvents>(
   event: K,
@@ -28,6 +28,7 @@ interface SocketProviderProps {
   userId: string;
   username: string;
   avatar: string;
+  email: string;
 }
 
 /**
@@ -39,13 +40,14 @@ export function SocketProvider({
   userId,
   username,
   avatar,
+  email,
 }: SocketProviderProps) {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
     if (!userId || !username) return;
 
-    SocketManager.connect(SOCKET_URL, { userId, username, avatar });
+    SocketManager.connect(SOCKET_URL, { userId, username, avatar, email });
 
     const unsubscribe = SocketManager.subscribe((isConnected) => {
       setConnected(isConnected);
@@ -55,7 +57,7 @@ export function SocketProvider({
       unsubscribe();
       SocketManager.disconnect();
     };
-  }, [userId, username, avatar]);
+  }, [userId, username, avatar, email]);
 
   const value: SocketContextValue = {
     socket: SocketManager.getSocket(),

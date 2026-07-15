@@ -14,6 +14,7 @@ export interface SocketManagerConnectOptions {
   userId: string;
   username: string;
   avatar?: string;
+  email?: string;
 }
 
 type ConnectionListener = (connected: boolean) => void;
@@ -93,6 +94,7 @@ class SocketManagerImpl {
         userId: options.userId,
         username: options.username,
         avatar: options.avatar ?? "",
+        email: options.email ?? "",
       },
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -162,6 +164,11 @@ class SocketManagerImpl {
     s.on("typing", (p) => bus.emit("typing", p));
     s.on("room_error", (p) => bus.emit("room_error", p));
     s.on("profile_updated", (p) => bus.emit("profile_updated", p));
+    s.on("friends_list", (p) => bus.emit("friends_list", p));
+    s.on("private_history", (p) => bus.emit("private_history", p));
+    s.on("friend_request_received", (p) => bus.emit("friend_request_received", p));
+    s.on("friend_request_accepted", (p) => bus.emit("friend_request_accepted", p));
+
   }
 
   private flushQueue(): void {

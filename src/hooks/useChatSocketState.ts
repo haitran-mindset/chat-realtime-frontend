@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { SocketEventBus } from "@/lib/socket";
+import { SocketEventBus, SocketOfflineCache } from "@/lib/socket";
+import { useSettingsStore } from "@/stores/settings-store";
 import type { TypedSocket } from "@/lib/socket-manager";
 import type { DisplayMessage } from "@/types/message";
 import type { RoomListItem } from "@/types/room";
@@ -11,12 +12,21 @@ export interface TypingUser {
   username: string;
 }
 
+export interface Friend {
+  userId: string;
+  username: string;
+  avatar: string;
+  bio?: string;
+  status: "ONLINE" | "OFFLINE";
+}
+
 export interface UseChatSocketStateParams {
   socket: TypedSocket | null;
   connected: boolean;
   currentUserId: string;
   currentUsername: string;
   currentAvatar: string;
+  selectedUserId?: string;
 }
 
 export interface UseChatSocketStateReturn {
@@ -28,7 +38,11 @@ export interface UseChatSocketStateReturn {
   systemMessages: DisplayMessage[];
   typingUsers: TypingUser[];
   onlineUsers: OnlineUser[];
+  friends: Friend[];
+  pendingSent: Array<{ userId: string; username: string; avatar: string; bio?: string }>;
+  pendingReceived: Array<{ userId: string; username: string; avatar: string; bio?: string }>;
 }
+
 
 export function useChatSocketState({
   socket,
@@ -36,6 +50,7 @@ export function useChatSocketState({
   currentUserId,
   currentUsername,
   currentAvatar,
+  selectedUserId,
 }: UseChatSocketStateParams): UseChatSocketStateReturn {
   const [rooms, setRooms] = useState<RoomListItem[]>([]);
   const [currentRoom, setCurrentRoom] = useState("general");
@@ -48,7 +63,12 @@ export function useChatSocketState({
   const [systemMessages, setSystemMessages] = useState<DisplayMessage[]>([]);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [pendingSent, setPendingSent] = useState<Array<{ userId: string; username: string; avatar: string; bio?: string }>>([]);
+  const [pendingReceived, setPendingReceived] = useState<Array<{ userId: string; username: string; avatar: string; bio?: string }>>([]);
   const prevConnectedRef = useRef<boolean | null>(null);
+
+  const setRole = useSettingsStore((s) => s.setRole);
 
   useEffect(() => {
     const unsub = SocketEventBus.on("rooms_list", (list) => setRooms(list ?? []));
@@ -61,17 +81,68 @@ export function useChatSocketState({
       if (socket) {
         socket.emit("get_rooms");
         socket.emit("get_online_users");
+        socket.emit("get_friends");
         socket.emit("get_room_history", { roomId: currentRoom });
       }
     });
     return () => unsub();
   }, [socket, currentRoom]);
 
+
   useEffect(() => {
     if (!socket) return;
-    socket.on("moved_to_general", () => setCurrentRoom("general"));
+    socket.on("moved_to_general", () => {
+      setCurrentRoom("general");
+      toast.error("Removed from room", {
+        description: "You were removed from the room or it was deleted",
+      });
+    });
     return () => {
       socket.off("moved_to_general");
+    };
+  }, [socket]);
+
+  // Receive role from server on connect
+  useEffect(() => {
+    if (!socket) return;
+    const handler = (data: { role: 'USER' | 'ADMIN' }) => {
+      setRole(data.role);
+    };
+    socket.on("my_role" as never, handler as never);
+    return () => {
+      socket.off("my_role" as never, handler as never);
+    };
+  }, [socket, setRole]);
+
+  // Clear messages from state when ADMIN clears room history
+  useEffect(() => {
+    if (!socket) return;
+    const handler = (data: { roomId: string }) => {
+      // Clear offline local storage cache for the room
+      SocketOfflineCache.clear(data.roomId, undefined);
+      
+      setMessagesByRoom((prev) => ({ ...prev, [data.roomId]: [] }));
+      toast.success("Chat history cleared", {
+        description: `All messages in #${data.roomId} have been deleted`,
+      });
+    };
+    socket.on("room_history_cleared" as never, handler as never);
+    return () => {
+      socket.off("room_history_cleared" as never, handler as never);
+    };
+  }, [socket]);
+
+  // Notify user when they're invited to a private room
+  useEffect(() => {
+    if (!socket) return;
+    const handler = (data: { roomId: string; roomName: string; invitedBy: string }) => {
+      toast.success(`Invited to #${data.roomName}`, {
+        description: `${data.invitedBy} invited you to join this room`,
+      });
+    };
+    socket.on("room_invite_received" as never, handler as never);
+    return () => {
+      socket.off("room_invite_received" as never, handler as never);
     };
   }, [socket]);
 
@@ -204,14 +275,16 @@ export function useChatSocketState({
           },
         ],
       }));
-      toast("New message", {
-        description: `${data.username ?? "Someone"} sent you a message`,
-      });
+      if (otherId !== selectedUserId && data.userId !== currentUserId) {
+        toast("New message", {
+          description: `${data.username ?? "Someone"} sent you a message`,
+        });
+      }
     });
     return () => {
       socket.off("private_message");
     };
-  }, [socket, currentUserId]);
+  }, [socket, currentUserId, selectedUserId]);
 
   useEffect(() => {
     if (!socket) return;
@@ -293,6 +366,48 @@ export function useChatSocketState({
     };
   }, [socket]);
 
+  useEffect(() => {
+    const unsub = SocketEventBus.on("friends_list", (data) => {
+      setFriends(data.friends ?? []);
+      setPendingSent(data.pendingSent ?? []);
+      setPendingReceived(data.pendingReceived ?? []);
+    });
+    if (socket && connected) {
+      socket.emit("get_friends");
+    }
+    return () => unsub();
+  }, [socket, connected]);
+
+  useEffect(() => {
+    const unsubRecv = SocketEventBus.on("friend_request_received", (data) => {
+      toast.success("New friend request", {
+        description: `${data.username} sent you a friend request.`,
+      });
+    });
+    const unsubAccept = SocketEventBus.on("friend_request_accepted", (data) => {
+      toast.success("Friend request accepted", {
+        description: `${data.username} accepted your friend request!`,
+      });
+    });
+    return () => {
+      unsubRecv();
+      unsubAccept();
+    };
+  }, []);
+
+  useEffect(() => {
+    const unsub = SocketEventBus.on("private_history", ({ targetUserId, messages }) => {
+      setPrivateMessages((prev) => ({
+        ...prev,
+        [targetUserId]: (messages ?? []).map((m) => ({
+          ...m,
+          type: "private" as const,
+        })),
+      }));
+    });
+    return () => unsub();
+  }, []);
+
   return {
     rooms,
     currentRoom,
@@ -302,5 +417,9 @@ export function useChatSocketState({
     systemMessages,
     typingUsers,
     onlineUsers,
+    friends,
+    pendingSent,
+    pendingReceived,
   };
 }
+

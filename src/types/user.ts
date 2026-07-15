@@ -9,5 +9,6 @@ export interface OnlineUser {
   userId: string;
   username: string;
   avatar: string;
-  socketId: string;
+  socketId?: string;
 }
+

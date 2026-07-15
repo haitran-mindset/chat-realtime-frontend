@@ -16,9 +16,6 @@ interface JoinScreenProps {
   onJoin: (payload: JoinPayload) => void;
 }
 
-/**
- * Join Chat screen: username + avatar selector. Uses shadcn Card, Input, Button.
- */
 export default function JoinScreen({ onJoin }: JoinScreenProps) {
   const [username, setUsername] = useState("");
   const [avatar, setAvatar] = useState(() => DICE_BEAR_BASE + AVATAR_SEEDS[0]);
@@ -35,18 +32,26 @@ export default function JoinScreen({ onJoin }: JoinScreenProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md border-slate-700 bg-slate-800 shadow-xl">
-        <CardHeader>
-          <CardTitle className="text-2xl text-white">Join Chat</CardTitle>
-          <CardDescription>Choose your avatar and enter your name</CardDescription>
+    <div className="min-h-screen bg-gradient-to-tr from-pink-100 via-purple-50 to-sky-100 dark:from-slate-950 dark:via-purple-950/20 dark:to-indigo-950/30 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Decorative gradient glowing circles */}
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-300/20 rounded-full blur-3xl" />
+
+      <Card className="w-full max-w-md border-pink-100/30 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl shadow-xl shadow-pink-100/20 dark:shadow-none rounded-3xl relative z-10 p-2">
+        <CardHeader className="text-center pb-4">
+          <CardTitle className="text-3xl font-extrabold bg-gradient-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent tracking-tight">
+            Join Chat
+          </CardTitle>
+          <CardDescription className="text-slate-500 dark:text-slate-400 font-semibold mt-2">
+            Choose your avatar and enter your name 💫
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-slate-300 text-sm font-medium mb-3">Avatar</label>
+              <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider mb-3">Avatar</label>
               <div className="flex items-center gap-4">
-                <div className="shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 border-slate-600 bg-slate-700">
+                <div className="shrink-0 w-20 h-20 rounded-2xl overflow-hidden border-2 border-pink-200 bg-pink-50 shadow-sm transition-transform duration-300 hover:scale-105">
                   <img src={avatar} alt="Your avatar" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1">
@@ -60,10 +65,10 @@ export default function JoinScreen({ onJoin }: JoinScreenProps) {
                           type="button"
                           onClick={() => setAvatar(url)}
                           className={cn(
-                            "aspect-square rounded-lg overflow-hidden border-2 transition",
+                            "aspect-square rounded-xl overflow-hidden border-2 transition hover:scale-105 active:scale-95",
                             selected
-                              ? "border-indigo-500 ring-2 ring-indigo-500/50"
-                              : "border-transparent hover:border-slate-500"
+                              ? "border-pink-400 ring-2 ring-pink-400/30"
+                              : "border-transparent hover:border-pink-200"
                           )}
                         >
                           <img src={url} alt={seed} className="w-full h-full object-cover" />
@@ -74,27 +79,30 @@ export default function JoinScreen({ onJoin }: JoinScreenProps) {
                   <Button
                     type="button"
                     variant="link"
-                    className="mt-2 text-indigo-400 hover:text-indigo-300 p-0 h-auto"
+                    className="mt-2 text-pink-500 hover:text-pink-600 font-bold p-0 h-auto text-xs"
                     onClick={pickRandom}
                   >
-                    Random avatar
+                    Random avatar 🎲
                   </Button>
                 </div>
               </div>
             </div>
-            <div>
-              <label className="block text-slate-300 text-sm font-medium mb-2">Username</label>
+            <div className="space-y-1.5">
+              <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider">Username</label>
               <Input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Your name"
+                placeholder="Your cute nickname"
                 maxLength={32}
-                className="h-11"
+                className="bg-white/80 dark:bg-slate-950/80 border-pink-100 dark:border-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus-visible:ring-pink-400/50 rounded-2xl h-11"
                 autoFocus
               />
             </div>
-            <Button type="submit" className="w-full h-11">
-              Join Chat
+            <Button
+              type="submit"
+              className="w-full bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-bold h-11 transition rounded-2xl squishy shadow-md shadow-pink-200/50 dark:shadow-none"
+            >
+              Start Chatting 🚀
             </Button>
           </form>
         </CardContent>

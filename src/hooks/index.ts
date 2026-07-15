@@ -1,6 +1,7 @@
 export { useChatSocketState } from "./useChatSocketState";
 export type {
   TypingUser,
+  Friend,
   UseChatSocketStateParams,
   UseChatSocketStateReturn,
 } from "./useChatSocketState";

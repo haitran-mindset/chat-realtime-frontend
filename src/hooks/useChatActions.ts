@@ -25,7 +25,12 @@ export interface UseChatActionsReturn {
   createRoom: (roomName: string) => void;
   renameRoom: (roomId: string, newName: string) => void;
   deleteRoom: (roomId: string) => void;
+  exitRoom: (roomId: string) => void;
+  kickMember: (roomId: string, targetUserId: string) => void;
   handleSelectUser: (user: OnlineUser | null) => void;
+  sendFriendRequest: (targetUserId: string) => void;
+  respondToFriendRequest: (targetUserId: string, action: "accept" | "decline") => void;
+  removeFriend: (targetUserId: string) => void;
 }
 
 export function useChatActions({
@@ -93,6 +98,7 @@ export function useChatActions({
         roomId,
       });
       setCurrentRoom(roomId);
+      setSelectedUser(null);
     },
     [
       socket,
@@ -101,8 +107,10 @@ export function useChatActions({
       currentUsername,
       currentAvatar,
       setCurrentRoom,
+      setSelectedUser,
     ],
   );
+
 
   const createRoom = useCallback(
     (roomName: string) => {
@@ -128,13 +136,57 @@ export function useChatActions({
     [socket],
   );
 
+  const exitRoom = useCallback(
+    (roomId: string) => {
+      if (!socket) return;
+      socket.emit("exit_room", { roomId });
+    },
+    [socket],
+  );
+
+  const kickMember = useCallback(
+    (roomId: string, targetUserId: string) => {
+      if (!socket) return;
+      socket.emit("kick_member", { roomId, targetUserId });
+    },
+    [socket],
+  );
+
   const handleSelectUser = useCallback(
     (user: OnlineUser | null) => {
-      setSelectedUser((prev) =>
-        prev?.userId === user?.userId ? null : user,
-      );
+      setSelectedUser((prev) => {
+        const next = prev?.userId === user?.userId ? null : user;
+        if (next && socket) {
+          socket.emit("get_private_history", { targetUserId: next.userId });
+        }
+        return next;
+      });
     },
-    [setSelectedUser],
+    [setSelectedUser, socket],
+  );
+
+  const sendFriendRequest = useCallback(
+    (targetUserId: string) => {
+      if (!socket) return;
+      socket.emit("send_friend_request", { targetUserId });
+    },
+    [socket],
+  );
+
+  const respondToFriendRequest = useCallback(
+    (targetUserId: string, action: "accept" | "decline") => {
+      if (!socket) return;
+      socket.emit("respond_to_friend_request", { targetUserId, action });
+    },
+    [socket],
+  );
+
+  const removeFriend = useCallback(
+    (targetUserId: string) => {
+      if (!socket) return;
+      socket.emit("remove_friend", { targetUserId });
+    },
+    [socket],
   );
 
   return {
@@ -144,6 +196,12 @@ export function useChatActions({
     createRoom,
     renameRoom,
     deleteRoom,
+    exitRoom,
+    kickMember,
     handleSelectUser,
+    sendFriendRequest,
+    respondToFriendRequest,
+    removeFriend,
   };
 }
+
