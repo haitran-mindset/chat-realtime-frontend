@@ -39,7 +39,7 @@ export function MessageItem({ message, isOwn }: MessageItemProps) {
     >
       <Avatar className="h-10 w-10 shrink-0 border border-border transition-transform duration-300 hover:scale-110 hover:rotate-3 cursor-pointer shadow-sm">
         <AvatarImage src={msg.avatar} alt="" />
-        <AvatarFallback className="text-sm bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold">
+        <AvatarFallback className="text-sm font-bold">
           {(msg.username || "?").charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -52,7 +52,7 @@ export function MessageItem({ message, isOwn }: MessageItemProps) {
         <div className="flex items-baseline gap-2 flex-wrap gap-y-0.5">
           <span className="text-xs sm:text-sm font-bold text-foreground/90 truncate max-w-full">{msg.username}</span>
           {msg.type === "private" && (
-            <span className="text-[9px] sm:text-[10px] font-bold text-amber-500 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full select-none">(private)</span>
+            <span className="text-[9px] sm:text-[10px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded-full select-none">(private)</span>
           )}
           <span className="text-[10px] text-muted-foreground/80 font-medium select-none">{formatTime(msg.timestamp)}</span>
         </div>
@@ -60,7 +60,7 @@ export function MessageItem({ message, isOwn }: MessageItemProps) {
           className={cn(
             "mt-1 px-4 py-2.5 text-xs sm:text-sm break-words max-w-full shadow-sm leading-relaxed",
             isOwn
-              ? "bg-primary text-white rounded-[1.25rem] rounded-tr-[0.25rem] shadow-pink-100/20 dark:shadow-none"
+              ? "bg-primary text-white rounded-[1.25rem] rounded-tr-[0.25rem] shadow-sm shadow-primary/15"
               : "bg-secondary text-foreground rounded-[1.25rem] rounded-tl-[0.25rem] border border-border/50"
           )}
         >

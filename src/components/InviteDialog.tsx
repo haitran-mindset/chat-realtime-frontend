@@ -91,51 +91,46 @@ export function InviteDialog({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-pink-100/40 dark:border-slate-800/50 shadow-2xl flex flex-col overflow-hidden max-h-[85vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 backdrop-blur-sm p-4">
+      <div className="w-full max-w-lg bg-card rounded-3xl border border-border shadow-2xl flex flex-col overflow-hidden max-h-[85vh]">
+
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-pink-100/30 dark:border-slate-800/40">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border/60">
           <div>
-            <p className="text-sm font-extrabold text-slate-800 dark:text-white">
-              Manage Room <span className="text-indigo-500">#{room.name}</span>
+            <p className="text-sm font-extrabold text-foreground">
+              Manage Room <span className="text-primary">#{room.name}</span>
             </p>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Invite friends and view or manage room members
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tab switcher */}
-        <div className="flex p-2 bg-slate-50 dark:bg-slate-950/30 border-b border-pink-100/10 gap-2 select-none justify-center">
+        <div className="flex p-2 bg-secondary/40 border-b border-border/40 gap-2 select-none justify-center">
           <button
-            onClick={() => {
-              setActiveTab("invite");
-              setSearch("");
-            }}
-            className={`flex-1 max-w-[200px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-bold rounded-xl transition-all duration-300 cursor-pointer ${
+            onClick={() => { setActiveTab("invite"); setSearch(""); }}
+            className={`flex-1 max-w-[200px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-bold rounded-xl transition-all duration-300 cursor-pointer squishy ${
               activeTab === "invite"
-                ? "bg-white dark:bg-slate-800 text-pink-500 dark:text-pink-300 shadow-md shadow-pink-100/5 dark:shadow-none scale-[1.02]"
-                : "text-slate-500 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/20"
+                ? "bg-card text-primary shadow-md scale-[1.02]"
+                : "text-muted-foreground hover:bg-card/60"
             }`}
           >
             <UserPlus className="h-4 w-4 shrink-0" />
             <span>Invite Friends</span>
           </button>
           <button
-            onClick={() => {
-              setActiveTab("members");
-              setSearch("");
-            }}
-            className={`flex-1 max-w-[200px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-bold rounded-xl transition-all duration-300 cursor-pointer ${
+            onClick={() => { setActiveTab("members"); setSearch(""); }}
+            className={`flex-1 max-w-[200px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-bold rounded-xl transition-all duration-300 cursor-pointer squishy ${
               activeTab === "members"
-                ? "bg-white dark:bg-slate-800 text-pink-500 dark:text-pink-300 shadow-md shadow-pink-100/5 dark:shadow-none scale-[1.02]"
-                : "text-slate-500 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/20"
+                ? "bg-card text-primary shadow-md scale-[1.02]"
+                : "text-muted-foreground hover:bg-card/60"
             }`}
           >
             <Users className="h-4 w-4 shrink-0" />
@@ -144,14 +139,14 @@ export function InviteDialog({
         </div>
 
         {/* Search */}
-        <div className="px-4 py-3 border-b border-pink-100/20 dark:border-slate-800/30">
+        <div className="px-4 py-3 border-b border-border/40">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={activeTab === "invite" ? "Search friends..." : "Search members..."}
-              className="w-full h-9 pl-8 pr-3 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-pink-100/40 dark:border-slate-700/50 text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-300/40"
+              className="w-full h-9 pl-8 pr-3 text-xs rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
             />
           </div>
         </div>
@@ -160,7 +155,7 @@ export function InviteDialog({
         <div className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5 scrollbar-thin">
           {activeTab === "invite" ? (
             filteredFriends.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">
+              <p className="text-xs text-muted-foreground text-center py-8">
                 No friends available to invite
               </p>
             ) : (
@@ -170,36 +165,36 @@ export function InviteDialog({
                 return (
                   <div
                     key={user.userId}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition group"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-secondary/50 transition group"
                   >
                     <div className="relative shrink-0">
-                      <Avatar className="h-8 w-8 rounded-xl border border-pink-100/50 dark:border-slate-700">
+                      <Avatar className="h-8 w-8 rounded-xl border border-border">
                         <AvatarImage src={user.avatar} alt="" className="rounded-xl" />
-                        <AvatarFallback className="text-xs bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-xl">
+                        <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold rounded-xl">
                           {user.username.charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <span
-                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
-                          isOnline ? "bg-emerald-400" : "bg-slate-300 dark:bg-slate-600"
+                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-card ${
+                          isOnline ? "bg-emerald-400" : "bg-muted-foreground/40"
                         }`}
                       />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col">
-                      <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
+                      <span className="text-sm font-semibold text-foreground truncate">
                         {user.username}
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                      <span className="text-[10px] text-muted-foreground">
                         {isOnline ? "Online" : "Offline"}
                       </span>
                     </div>
                     <button
                       onClick={() => !isInvited && handleInvite(user)}
                       disabled={isInvited}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer squishy ${
                         isInvited
-                          ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-500 border border-emerald-200/50"
-                          : "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/30"
+                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/25"
+                          : "bg-primary/10 text-primary border border-primary/25 hover:bg-primary/20"
                       }`}
                     >
                       {isInvited ? (
@@ -215,40 +210,40 @@ export function InviteDialog({
           ) : (
             /* Members Tab */
             loadingMembers ? (
-              <p className="text-xs text-slate-400 text-center py-8 animate-pulse">
+              <p className="text-xs text-muted-foreground text-center py-8 animate-pulse">
                 Loading members...
               </p>
             ) : filteredMembers.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">
+              <p className="text-xs text-muted-foreground text-center py-8">
                 No members found
               </p>
             ) : (
               filteredMembers.map((member) => {
                 const isMemberOwner = member.userId === room.createdBy;
-                const canRemove = isOwner && !isMemberOwner; // Owner cannot kick themselves
+                const canRemove = isOwner && !isMemberOwner;
 
                 return (
                   <div
                     key={member.userId}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition group"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-secondary/50 transition group"
                   >
-                    <Avatar className="h-8 w-8 rounded-xl border border-pink-100/50 dark:border-slate-700 shrink-0">
+                    <Avatar className="h-8 w-8 rounded-xl border border-border shrink-0">
                       <AvatarImage src={member.avatar} alt="" className="rounded-xl" />
-                      <AvatarFallback className="text-xs bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-xl">
+                      <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold rounded-xl">
                         {member.username.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0 flex flex-col">
-                      <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
+                      <span className="text-sm font-semibold text-foreground truncate">
                         {member.username}
                         {isMemberOwner && (
-                          <span className="ml-1.5 text-[9px] font-bold text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100/30 px-1.5 py-0.5 rounded-full select-none">
+                          <span className="ml-1.5 text-[9px] font-bold text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-full select-none">
                             Owner
                           </span>
                         )}
                       </span>
                       {member.bio && (
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate mt-0.5">
+                        <span className="text-[10px] text-muted-foreground truncate mt-0.5">
                           {member.bio}
                         </span>
                       )}
@@ -257,7 +252,7 @@ export function InviteDialog({
                     {canRemove && (
                       <button
                         onClick={() => handleKick(member.userId)}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-500 bg-rose-50 dark:bg-rose-950/20 border border-rose-200/40 dark:border-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-destructive bg-destructive/10 border border-destructive/25 hover:bg-destructive/20 transition cursor-pointer squishy"
                         title="Remove member from room"
                       >
                         <UserMinus className="h-3 w-3" />
@@ -272,10 +267,10 @@ export function InviteDialog({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-pink-100/20 dark:border-slate-800/30">
+        <div className="px-4 py-3 border-t border-border/60">
           <button
             onClick={onClose}
-            className="w-full h-9 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+            className="w-full h-9 rounded-xl text-xs font-bold text-muted-foreground hover:bg-secondary border border-border transition cursor-pointer squishy"
           >
             Done
           </button>

@@ -158,8 +158,8 @@ export function ChatLayout({
 
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-tr from-pink-150/45 via-purple-50/30 to-sky-100/40 dark:from-slate-950 dark:via-purple-950/10 dark:to-indigo-950/20 text-foreground">
-      <header className="shrink-0 h-14 border-b border-border/60 flex items-center justify-between px-3 sm:px-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md gap-2 shadow-sm">
+    <div className="h-screen flex flex-col bg-background text-foreground">
+      <header className="shrink-0 h-14 border-b border-border/60 flex items-center justify-between px-3 sm:px-4 bg-card/90 backdrop-blur-md gap-2 shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="ghost"
@@ -170,7 +170,7 @@ export function ChatLayout({
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <h1 className="text-base sm:text-lg font-bold text-slate-800 dark:text-pink-200 tracking-tight truncate font-heading select-none">
+          <h1 className="text-base sm:text-lg font-bold text-primary tracking-tight truncate font-heading select-none">
             {headerTitle}
           </h1>
         </div>
@@ -190,7 +190,7 @@ export function ChatLayout({
 
       <div className="flex flex-1 min-h-0 p-3 sm:p-4 gap-3 sm:gap-4 overflow-hidden">
         {/* Left sidebar: visible md+, drawer on mobile */}
-        <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-xl shadow-pink-100/10 dark:shadow-none border border-border/60 bg-card/80 backdrop-blur-md">
+        <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-lg shadow-border/20 border border-border/60 bg-card/90 backdrop-blur-md">
           {sidebarContent}
         </aside>
 
@@ -207,7 +207,7 @@ export function ChatLayout({
         </Sheet>
 
         {/* Main chat */}
-        <main className="flex-1 flex flex-col min-w-0 min-h-0 rounded-3xl overflow-hidden shadow-xl shadow-pink-100/10 dark:shadow-none border border-border/60 bg-card/85 backdrop-blur-md">
+        <main className="flex-1 flex flex-col min-w-0 min-h-0 rounded-3xl overflow-hidden shadow-lg shadow-border/20 border border-border/60 bg-card/90 backdrop-blur-md">
           <ChatWindow
             messages={messages}
             currentUserId={currentUserId}
@@ -223,7 +223,7 @@ export function ChatLayout({
         </main>
 
         {/* Right sidebar (users): visible lg+ */}
-        <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-xl shadow-pink-100/10 dark:shadow-none border border-border/60 bg-card/80 backdrop-blur-md">
+        <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-lg shadow-border/20 border border-border/60 bg-card/90 backdrop-blur-md">
           {usersContent}
         </aside>
 

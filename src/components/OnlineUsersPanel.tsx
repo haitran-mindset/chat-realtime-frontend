@@ -64,18 +64,18 @@ export function OnlineUsersPanel({
                   user.userId === currentUserId
                     ? "bg-secondary/40 text-muted-foreground border-transparent cursor-default select-none"
                     : selectedUser?.userId === user.userId
-                      ? "bg-primary text-primary-foreground border-transparent font-bold shadow-md shadow-pink-200/20"
+                      ? "bg-primary text-primary-foreground border-transparent font-bold shadow-md shadow-primary/15"
                       : "text-foreground/80 hover:text-foreground hover:bg-secondary/50 border-transparent cursor-pointer"
                 )}
               >
                 <div className="relative shrink-0">
                   <Avatar className="h-8 w-8 border border-border/40">
                     <AvatarImage src={user.avatar} alt="" />
-                    <AvatarFallback className="text-xs bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold">
+                    <AvatarFallback className="text-xs font-bold">
                       {user.username?.charAt(0)?.toUpperCase() ?? "?"}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 bg-emerald-500" />
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-card bg-emerald-500" />
                 </div>
                 
                 <span className="truncate font-semibold text-xs sm:text-sm">

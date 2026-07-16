@@ -86,12 +86,12 @@ export default function ChatPage({
       <div
         className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold shadow-sm select-none transition-all duration-300 ${
           connected
-            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-300"
-            : "bg-rose-500/10 border-rose-500/25 text-rose-600 dark:text-rose-300 animate-pulse"
+            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600"
+            : "bg-destructive/10 border-destructive/25 text-destructive animate-pulse"
         }`}
       >
         <span
-          className={`w-2 h-2 rounded-full ${connected ? "bg-emerald-500" : "bg-rose-500"} ${
+          className={`w-2 h-2 rounded-full ${connected ? "bg-emerald-500" : "bg-destructive"} ${
             connected ? "" : "animate-ping"
           }`}
         />
@@ -108,7 +108,7 @@ export default function ChatPage({
       {/* Settings Button */}
       <Link
         to={ROUTES.SETTINGS}
-        className="flex items-center justify-center h-9 w-9 rounded-2xl bg-white/50 dark:bg-slate-900/60 hover:bg-pink-100/40 dark:hover:bg-slate-800/60 border border-pink-100/20 dark:border-slate-800/30 hover:border-pink-200 text-slate-500 hover:text-pink-500 transition-all duration-300 squishy"
+        className="flex items-center justify-center h-9 w-9 rounded-2xl bg-card hover:bg-secondary border border-border text-muted-foreground hover:text-primary transition-all duration-300 squishy"
         title="Settings"
       >
         <Settings className="h-4 w-4" />
@@ -117,15 +117,15 @@ export default function ChatPage({
       {/* Profile Capsule */}
       <Link
         to={ROUTES.SETTINGS}
-        className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-white/50 dark:bg-slate-900/60 hover:bg-pink-100/40 dark:hover:bg-slate-800/60 border border-pink-100/20 dark:border-slate-800/30 hover:border-pink-200 transition-all duration-300 squishy"
+        className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-card hover:bg-secondary border border-border transition-all duration-300 squishy"
       >
-        <Avatar className="h-6 w-6 rounded-xl border border-pink-150 shrink-0">
+        <Avatar className="h-6 w-6 rounded-xl border border-border shrink-0">
           <AvatarImage src={currentAvatar} alt="" className="rounded-xl" />
-          <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-xl">
+          <AvatarFallback className="text-[10px] bg-primary/10 text-primary font-bold rounded-xl">
             {currentUsername?.charAt(0)?.toUpperCase() ?? "?"}
           </AvatarFallback>
         </Avatar>
-        <span className="text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[120px]">
+        <span className="text-foreground font-bold text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[120px]">
           {currentUsername}
         </span>
       </Link>
@@ -134,7 +134,7 @@ export default function ChatPage({
 
   return (
     <ChatLayout
-      headerTitle="WeHeyChat"
+      headerTitle="WeHeyChat 🌸"
       headerExtra={headerExtra}
       rooms={chatState.rooms}
       currentRoom={chatState.currentRoom}

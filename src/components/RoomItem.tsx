@@ -131,7 +131,7 @@ export function RoomItem({
             )}
             {isOwner && (
               <DropdownMenuItem
-                className="text-xs font-semibold text-rose-500 focus:text-rose-600 rounded-xl focus:bg-rose-50 dark:focus:bg-rose-950/20"
+                className="text-xs font-semibold text-destructive rounded-xl focus:bg-destructive/10 focus:text-destructive"
                 onClick={() => onOpenDeleteConfirm(room)}
               >
                 Delete
@@ -139,7 +139,7 @@ export function RoomItem({
             )}
             {!isOwner && (
               <DropdownMenuItem
-                className="text-xs font-semibold text-rose-500 focus:text-rose-600 rounded-xl focus:bg-rose-50 dark:focus:bg-rose-950/20"
+                className="text-xs font-semibold text-destructive rounded-xl focus:bg-destructive/10 focus:text-destructive"
                 onClick={() => onOpenLeaveConfirm?.(room)}
               >
                 Leave Room

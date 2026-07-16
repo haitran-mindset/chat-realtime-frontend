@@ -158,7 +158,7 @@ export default function SettingsPage({
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab)!;
 
   return (
-    <div className="h-screen w-screen flex items-center justify-center bg-linear-to-tr from-pink-150/45 via-purple-50/30 to-sky-100/40 dark:from-slate-950 dark:via-purple-950/10 dark:to-indigo-950/20 relative overflow-hidden select-none p-4 sm:p-6 lg:p-8">
+    <div className="h-screen w-screen flex items-center justify-center bg-background relative overflow-hidden select-none p-4 sm:p-6 lg:p-8">
       {/* Background blobs */}
       <div className="absolute top-12 left-12 w-80 h-80 bg-pink-400/15 dark:bg-pink-900/5 rounded-full blur-3xl animate-blob pointer-events-none" />
       <div className="absolute bottom-12 right-12 w-80 h-80 bg-sky-300/15 dark:bg-indigo-900/5 rounded-full blur-3xl animate-blob-slow pointer-events-none" />
@@ -185,7 +185,7 @@ export default function SettingsPage({
             <div className="flex flex-col items-center gap-2 text-center select-none">
               <Avatar className="h-14 w-14 rounded-2xl border-2 border-primary/20 shadow-sm">
                 <AvatarImage src={displayAvatar} alt="" className="rounded-2xl" />
-                <AvatarFallback className="text-lg bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-2xl">
+                <AvatarFallback className="text-lg bg-primary/10 text-primary font-bold rounded-2xl">
                   {displayUsername?.charAt(0)?.toUpperCase() ?? "?"}
                 </AvatarFallback>
               </Avatar>
@@ -303,7 +303,7 @@ export default function SettingsPage({
                     {/* Preview */}
                     <Avatar className="h-16 w-16 rounded-2xl border-2 border-primary/20 shadow-sm shrink-0 transition-transform duration-300 hover:scale-105 select-none">
                       <AvatarImage src={displayAvatar} alt="" className="rounded-2xl" />
-                      <AvatarFallback className="text-xl bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-2xl">
+                      <AvatarFallback className="text-xl bg-primary/10 text-primary font-bold rounded-2xl">
                         {displayUsername?.charAt(0)?.toUpperCase() ?? "?"}
                       </AvatarFallback>
                     </Avatar>

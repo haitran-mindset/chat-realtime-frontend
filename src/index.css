@@ -4,47 +4,47 @@
 
 /* Custom Colors & Styling Variables */
 :root {
-  --radius: 1.5rem; /* Bubbly, extra rounded */
+  --radius: 1.5rem;
   --radius-md: 1.15rem;
-  --background: oklch(0.99 0.01 320); /* Super soft warm pinkish-white */
-  --foreground: oklch(0.22 0.06 320); /* Warm deep indigo-purple */
-  --card: oklch(1 0 0 / 80%);
-  --card-foreground: oklch(0.22 0.06 320);
-  --popover: oklch(1 0 0 / 90%);
-  --popover-foreground: oklch(0.22 0.06 320);
-  --primary: oklch(0.72 0.17 340); /* Beautiful pastel strawberry pink */
+  --background: oklch(0.98 0.008 320);       /* Soft warm pinkish-white page bg */
+  --foreground: oklch(0.25 0.055 300);        /* Rich deep violet — readable */
+  --card: oklch(1 0 0 / 92%);                /* Clean white glass card */
+  --card-foreground: oklch(0.25 0.055 300);
+  --popover: oklch(1 0 0 / 96%);
+  --popover-foreground: oklch(0.25 0.055 300);
+  --primary: oklch(0.68 0.19 345);           /* Vibrant strawberry pink */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.94 0.03 240); /* Sweet lavender blue */
-  --secondary-foreground: oklch(0.32 0.09 240);
-  --muted: oklch(0.97 0.015 320);
-  --muted-foreground: oklch(0.55 0.04 320);
-  --accent: oklch(0.96 0.08 80); /* Soft banana/peach yellow */
-  --accent-foreground: oklch(0.45 0.08 80);
-  --destructive: oklch(0.68 0.16 20); /* Soft coral red */
-  --border: oklch(0.94 0.03 320);
-  --input: oklch(0.95 0.02 320);
-  --ring: oklch(0.75 0.15 340);
+  --secondary: oklch(0.93 0.025 260);        /* Cool lavender tint */
+  --secondary-foreground: oklch(0.35 0.08 260);
+  --muted: oklch(0.96 0.012 300);
+  --muted-foreground: oklch(0.52 0.045 300); /* Readable gray-purple */
+  --accent: oklch(0.94 0.06 80);             /* Peach yellow */
+  --accent-foreground: oklch(0.42 0.09 80);
+  --destructive: oklch(0.62 0.18 22);        /* Coral red */
+  --border: oklch(0.90 0.025 300);           /* Soft lavender border */
+  --input: oklch(0.96 0.015 300);
+  --ring: oklch(0.68 0.19 345);
 }
 
 .dark {
-  --background: oklch(0.18 0.03 280); /* Deep pastel violet slate */
+  --background: oklch(0.16 0.03 280);
   --foreground: oklch(0.97 0.01 280);
-  --card: oklch(0.22 0.04 280 / 80%);
+  --card: oklch(0.21 0.04 280 / 85%);
   --card-foreground: oklch(0.97 0.01 280);
-  --popover: oklch(0.22 0.04 280 / 90%);
+  --popover: oklch(0.21 0.04 280 / 92%);
   --popover-foreground: oklch(0.97 0.01 280);
-  --primary: oklch(0.75 0.16 340); /* Bright pastel pink in dark */
-  --primary-foreground: oklch(0.2 0.05 340);
-  --secondary: oklch(0.26 0.05 280);
+  --primary: oklch(0.72 0.17 345);
+  --primary-foreground: oklch(0.18 0.05 345);
+  --secondary: oklch(0.25 0.05 280);
   --secondary-foreground: oklch(0.95 0.02 280);
-  --muted: oklch(0.23 0.03 280);
-  --muted-foreground: oklch(0.72 0.04 280);
-  --accent: oklch(0.3 0.08 340);
+  --muted: oklch(0.22 0.03 280);
+  --muted-foreground: oklch(0.70 0.04 280);
+  --accent: oklch(0.28 0.08 345);
   --accent-foreground: oklch(0.97 0.01 280);
-  --destructive: oklch(0.68 0.15 25);
+  --destructive: oklch(0.65 0.16 22);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.75 0.16 340);
+  --ring: oklch(0.72 0.17 345);
 }
 
 /* Tailwind v4 map CSS vars to utilities */

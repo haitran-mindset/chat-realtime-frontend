@@ -35,7 +35,7 @@ export default function ProfileSetupScreen({ email, onComplete }: ProfileSetupSc
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-tr from-pink-150/40 via-purple-50/30 to-sky-100/40 dark:from-slate-950 dark:via-purple-950/10 dark:to-indigo-950/20 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
       {/* Decorative gradient glowing circles */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-pink-400/15 rounded-full blur-3xl" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-300/15 rounded-full blur-3xl" />
@@ -109,7 +109,7 @@ export default function ProfileSetupScreen({ email, onComplete }: ProfileSetupSc
             </div>
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/95 text-white font-bold h-11 transition rounded-2xl squishy shadow-md shadow-pink-200/30 dark:shadow-none cursor-pointer"
+              className="w-full bg-primary hover:bg-primary/95 text-white font-bold h-11 transition rounded-2xl squishy shadow-md shadow-primary/20 cursor-pointer"
             >
               Finish Setup 🚀
             </Button>

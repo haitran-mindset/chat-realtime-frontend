@@ -62,7 +62,7 @@ export default function ChatWindow({
   return (
     <div className="flex flex-col flex-1 min-h-0 min-w-0 bg-transparent">
       {/* Room header bar */}
-      <div className="flex-shrink-0 px-4 py-3 bg-white/30 dark:bg-slate-950/15 border-b border-border/60 min-w-0 flex items-center justify-between gap-2 select-none">
+      <div className="flex-shrink-0 px-4 py-3 bg-secondary/30 border-b border-border/60 min-w-0 flex items-center justify-between gap-2 select-none">
         <span className="text-muted-foreground text-xs sm:text-sm font-semibold truncate">
           {selectedUser ? (
             <>
@@ -77,7 +77,7 @@ export default function ChatWindow({
           ) : (
             <>
               Chat in room{" "}
-              <span className="text-indigo-500 dark:text-indigo-300 font-bold bg-indigo-500/10 px-2.5 py-0.5 rounded-full">
+              <span className="text-indigo-600 font-bold bg-indigo-500/10 px-2.5 py-0.5 rounded-full">
                 #{currentRoom}
               </span>
               {currentRoom === "general" && (

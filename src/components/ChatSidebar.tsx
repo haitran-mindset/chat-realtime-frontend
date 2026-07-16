@@ -380,7 +380,7 @@ export default function ChatSidebar({
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             <Avatar className="h-7 w-7 shrink-0 border border-primary/20">
                               <AvatarImage src={req.avatar} />
-                              <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold">
+                              <AvatarFallback className="text-[10px] font-bold">
                                 {req.username.charAt(0).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
@@ -437,7 +437,7 @@ export default function ChatSidebar({
                             onClick={() => onSelectUser(friend)}
                             className={`flex items-center justify-between px-3 py-2.5 rounded-2xl cursor-pointer transition border group ${
                               isActive
-                                ? "bg-primary text-primary-foreground border-transparent font-extrabold shadow-sm shadow-pink-200/20"
+                                ? "bg-primary text-primary-foreground border-transparent font-extrabold shadow-sm shadow-primary/15"
                                 : "hover:bg-secondary/50 border-transparent text-foreground/80 hover:text-foreground"
                             }`}
                           >
@@ -445,13 +445,13 @@ export default function ChatSidebar({
                               <div className="relative shrink-0">
                                 <Avatar className="h-8 w-8 rounded-xl border border-border/40">
                                   <AvatarImage src={friend.avatar} className="rounded-xl" />
-                                  <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-xl">
+                                  <AvatarFallback className="text-[10px] font-bold rounded-xl">
                                     {friend.username.charAt(0).toUpperCase()}
                                   </AvatarFallback>
                                 </Avatar>
                                 <span
-                                  className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
-                                    isOnline ? "bg-emerald-500" : "bg-slate-400"
+                                  className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-card ${
+                                    isOnline ? "bg-emerald-500" : "bg-muted-foreground/40"
                                   }`}
                                 />
                               </div>
@@ -460,7 +460,7 @@ export default function ChatSidebar({
                                   {friend.username}
                                 </span>
                                 {friend.bio && (
-                                  <span className={isActive ? "text-[10px] text-pink-100 truncate max-w-[130px]" : "text-[10px] text-muted-foreground/85 truncate max-w-[130px]"}>
+                                  <span className={isActive ? "text-[10px] text-primary-foreground/70 truncate max-w-[130px]" : "text-[10px] text-muted-foreground/85 truncate max-w-[130px]"}>
                                     {friend.bio}
                                   </span>
                                 )}
@@ -472,7 +472,7 @@ export default function ChatSidebar({
                                 "h-6 w-6 opacity-0 group-hover:opacity-100 rounded-full transition p-0 shrink-0 cursor-pointer",
                                 isActive
                                   ? "text-white hover:bg-white/20"
-                                  : "text-muted-foreground hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-red-950/40"
+                                  : "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                               )}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -504,7 +504,7 @@ export default function ChatSidebar({
                           <div className="flex items-center gap-2 min-w-0">
                             <Avatar className="h-6 w-6 shrink-0 border border-border/40 opacity-60">
                               <AvatarImage src={req.avatar} />
-                              <AvatarFallback className="text-[10px] bg-slate-700 text-white font-bold">
+                              <AvatarFallback className="text-[10px] font-bold">
                                 {req.username.charAt(0).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
@@ -530,7 +530,7 @@ export default function ChatSidebar({
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <Avatar className="h-8.5 w-8.5 rounded-xl border border-primary/20 shrink-0">
             <AvatarImage src={myAvatar} alt="" className="rounded-xl" />
-            <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-xl">
+            <AvatarFallback className="text-[10px] font-bold rounded-xl">
               {(myUsername || "?").charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
