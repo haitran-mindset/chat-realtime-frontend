@@ -45,6 +45,7 @@ export function OnlineUsersPanel({
             const isFriend = friends.some((f) => f.userId === user.userId);
             const isPendingSent = pendingSent.some((p) => p.userId === user.userId);
             const isPendingReceived = pendingReceived.some((p) => p.userId === user.userId);
+            const isActive = selectedUser?.userId === user.userId;
 
             return (
               <li
@@ -86,14 +87,24 @@ export function OnlineUsersPanel({
                 {user.userId !== currentUserId && (
                   <>
                     {isFriend && (
-                      <span className="text-[9px] sm:text-[10px] bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none">
+                      <span className={cn(
+                        "text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none border",
+                        isActive
+                          ? "bg-white/20 text-white border-white/30"
+                          : "bg-primary/10 text-primary border-primary/20"
+                      )}>
                         <UserCheck className="h-3 w-3" />
                         Friend
                       </span>
                     )}
 
                     {isPendingSent && (
-                      <span className="text-[9px] sm:text-[10px] bg-amber-500/10 text-amber-500 border border-amber-500/20 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none animate-pulse">
+                      <span className={cn(
+                        "text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none animate-pulse border",
+                        isActive
+                          ? "bg-white/20 text-white border-white/30"
+                          : "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                      )}>
                         <Clock className="h-3 w-3" />
                         Pending
                       </span>
@@ -116,7 +127,12 @@ export function OnlineUsersPanel({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 px-2 text-[10px] text-primary hover:text-white hover:bg-primary border border-primary/30 rounded-xl shrink-0 ml-auto flex items-center gap-1 squishy cursor-pointer"
+                        className={cn(
+                          "h-6 px-2 text-[10px] rounded-xl shrink-0 ml-auto flex items-center gap-1 squishy cursor-pointer border",
+                          isActive
+                            ? "text-white border-white/40 hover:bg-white/20"
+                            : "text-primary border-primary/30 hover:text-white hover:bg-primary"
+                        )}
                         onClick={(e) => {
                           e.stopPropagation();
                           onSendFriendRequest(user.userId);
