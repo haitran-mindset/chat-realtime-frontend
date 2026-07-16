@@ -35,8 +35,8 @@ export function OnlineUsersPanel({
   onRespondFriendRequest,
 }: OnlineUsersPanelProps) {
   return (
-    <div className={cn("flex flex-col h-full bg-transparent", className)}>
-      <h2 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-4 py-4 border-b border-pink-100/30 dark:border-slate-800/40 bg-white/40 dark:bg-slate-950/20 shrink-0 select-none">
+    <div className={cn("flex flex-col h-full bg-transparent select-none", className)}>
+      <h2 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider px-4 py-4 border-b border-border/60 bg-secondary/35 shrink-0 select-none font-heading">
         Online ({onlineUsers.length})
       </h2>
       <ScrollArea className="flex-1 pr-2">
@@ -60,16 +60,16 @@ export function OnlineUsersPanel({
                   onSelectUser(user)
                 }
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition cursor-pointer border",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition border",
                   user.userId === currentUserId
-                    ? "bg-slate-500/5 text-slate-450 dark:text-slate-500 border-transparent cursor-default select-none"
+                    ? "bg-secondary/40 text-muted-foreground border-transparent cursor-default select-none"
                     : selectedUser?.userId === user.userId
-                      ? "bg-gradient-to-r from-pink-50/50 to-purple-50/50 dark:from-pink-950/20 dark:to-purple-950/20 border-pink-100/80 dark:border-pink-900/30 text-pink-600 dark:text-pink-300 font-semibold"
-                      : "text-slate-600 dark:text-slate-355 hover:bg-white/40 dark:hover:bg-slate-800/40 border-transparent hover:text-slate-850"
+                      ? "bg-primary text-primary-foreground border-transparent font-bold shadow-md shadow-pink-200/20"
+                      : "text-foreground/80 hover:text-foreground hover:bg-secondary/50 border-transparent cursor-pointer"
                 )}
               >
                 <div className="relative shrink-0">
-                  <Avatar className="h-8 w-8 border border-pink-100/60 dark:border-slate-850">
+                  <Avatar className="h-8 w-8 border border-border/40">
                     <AvatarImage src={user.avatar} alt="" />
                     <AvatarFallback className="text-xs bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold">
                       {user.username?.charAt(0)?.toUpperCase() ?? "?"}
@@ -86,14 +86,14 @@ export function OnlineUsersPanel({
                 {user.userId !== currentUserId && (
                   <>
                     {isFriend && (
-                      <span className="text-[9px] sm:text-[10px] bg-pink-50/40 text-pink-500 dark:bg-pink-950/20 dark:text-pink-300 border border-pink-100/30 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none">
+                      <span className="text-[9px] sm:text-[10px] bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none">
                         <UserCheck className="h-3 w-3" />
                         Friend
                       </span>
                     )}
 
                     {isPendingSent && (
-                      <span className="text-[9px] sm:text-[10px] bg-amber-50/40 text-amber-500 dark:bg-amber-950/20 dark:text-amber-400 border border-amber-100/30 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none animate-pulse">
+                      <span className="text-[9px] sm:text-[10px] bg-amber-500/10 text-amber-500 border border-amber-500/20 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none animate-pulse">
                         <Clock className="h-3 w-3" />
                         Pending
                       </span>
@@ -102,7 +102,7 @@ export function OnlineUsersPanel({
                     {isPendingReceived && (
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-[10px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl"
+                        className="h-6 px-2 text-[10px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
                           onRespondFriendRequest(user.userId, "accept");
@@ -116,7 +116,7 @@ export function OnlineUsersPanel({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 px-2 text-[10px] text-pink-500 dark:text-pink-300 hover:text-white hover:bg-pink-400 dark:hover:bg-pink-900/60 border border-pink-100/40 dark:border-pink-900/20 rounded-xl shrink-0 ml-auto flex items-center gap-1 squishy"
+                        className="h-6 px-2 text-[10px] text-primary hover:text-white hover:bg-primary border border-primary/30 rounded-xl shrink-0 ml-auto flex items-center gap-1 squishy cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
                           onSendFriendRequest(user.userId);

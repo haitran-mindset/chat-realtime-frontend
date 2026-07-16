@@ -158,19 +158,19 @@ export function ChatLayout({
 
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-tr from-pink-100/50 via-purple-50/40 to-sky-100/50 dark:from-slate-950 dark:via-purple-950/20 dark:to-indigo-950/30 text-foreground">
-      <header className="shrink-0 h-14 border-b border-pink-100/40 dark:border-slate-800/40 flex items-center justify-between px-3 sm:px-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md gap-2 shadow-sm shadow-pink-100/5">
+    <div className="h-screen flex flex-col bg-gradient-to-tr from-pink-150/45 via-purple-50/30 to-sky-100/40 dark:from-slate-950 dark:via-purple-950/10 dark:to-indigo-950/20 text-foreground">
+      <header className="shrink-0 h-14 border-b border-border/60 flex items-center justify-between px-3 sm:px-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md gap-2 shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="ghost"
             size="icon"
-            className="shrink-0 md:hidden h-9 w-9 text-slate-400 hover:text-slate-800 hover:bg-pink-100/50 dark:hover:text-white dark:hover:bg-slate-800 rounded-full"
+            className="shrink-0 md:hidden h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-secondary/70 rounded-xl squishy cursor-pointer"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <h1 className="text-base sm:text-lg font-bold text-slate-800 dark:text-pink-200 tracking-tight truncate">
+          <h1 className="text-base sm:text-lg font-bold text-slate-800 dark:text-pink-200 tracking-tight truncate font-heading select-none">
             {headerTitle}
           </h1>
         </div>
@@ -178,7 +178,7 @@ export function ChatLayout({
           <Button
             variant="ghost"
             size="icon"
-            className="shrink-0 lg:hidden h-9 w-9 text-slate-400 hover:text-slate-800 hover:bg-pink-100/50 dark:hover:text-white dark:hover:bg-slate-800 rounded-full"
+            className="shrink-0 lg:hidden h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-secondary/70 rounded-xl squishy cursor-pointer"
             onClick={() => setUsersOpen(true)}
             aria-label="Online users"
           >
@@ -190,24 +190,24 @@ export function ChatLayout({
 
       <div className="flex flex-1 min-h-0 p-3 sm:p-4 gap-3 sm:gap-4 overflow-hidden">
         {/* Left sidebar: visible md+, drawer on mobile */}
-        <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-md shadow-pink-100/10 dark:shadow-none border border-pink-100/30 dark:border-slate-850 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md">
+        <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-xl shadow-pink-100/10 dark:shadow-none border border-border/60 bg-card/80 backdrop-blur-md">
           {sidebarContent}
         </aside>
 
         {/* Mobile: Sidebar Sheet */}
         <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-          <SheetContent side="left" showClose={true} className="p-0 flex flex-col w-[85%] max-w-sm border-r border-pink-100/20 bg-slate-900">
-            <SheetHeader className="p-4 border-b border-pink-100/10">
-              <SheetTitle className="text-white font-bold">Rooms</SheetTitle>
+          <SheetContent side="left" showClose={true} className="p-0 flex flex-col w-[85%] max-w-sm border-r border-border bg-card text-foreground rounded-r-3xl">
+            <SheetHeader className="p-4 border-b border-border/60">
+              <SheetTitle className="text-foreground font-bold">Rooms 🌸</SheetTitle>
             </SheetHeader>
-            <SheetBody className="flex-1 overflow-hidden p-0">
+            <SheetBody className="flex-1 overflow-hidden p-0 bg-transparent">
               {sidebarContent}
             </SheetBody>
           </SheetContent>
         </Sheet>
 
         {/* Main chat */}
-        <main className="flex-1 flex flex-col min-w-0 min-h-0 rounded-3xl overflow-hidden shadow-md shadow-pink-100/10 dark:shadow-none border border-pink-100/30 dark:border-slate-850 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md">
+        <main className="flex-1 flex flex-col min-w-0 min-h-0 rounded-3xl overflow-hidden shadow-xl shadow-pink-100/10 dark:shadow-none border border-border/60 bg-card/85 backdrop-blur-md">
           <ChatWindow
             messages={messages}
             currentUserId={currentUserId}
@@ -223,17 +223,17 @@ export function ChatLayout({
         </main>
 
         {/* Right sidebar (users): visible lg+ */}
-        <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-md shadow-pink-100/10 dark:shadow-none border border-pink-100/30 dark:border-slate-850 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md">
+        <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-xl shadow-pink-100/10 dark:shadow-none border border-border/60 bg-card/80 backdrop-blur-md">
           {usersContent}
         </aside>
 
         {/* Mobile/Tablet: Users Sheet */}
         <Sheet open={usersOpen} onOpenChange={setUsersOpen}>
-          <SheetContent side="right" showClose={true} className="p-0 flex flex-col w-[85%] max-w-sm border-l border-pink-100/10 bg-slate-900">
-            <SheetHeader className="p-4 border-b border-pink-100/10">
-              <SheetTitle className="text-white font-bold">Online users</SheetTitle>
+          <SheetContent side="right" showClose={true} className="p-0 flex flex-col w-[85%] max-w-sm border-l border-border bg-card text-foreground rounded-l-3xl">
+            <SheetHeader className="p-4 border-b border-border/60">
+              <SheetTitle className="text-foreground font-bold">Online Users ✨</SheetTitle>
             </SheetHeader>
-            <SheetBody className="flex-1 overflow-hidden p-0">
+            <SheetBody className="flex-1 overflow-hidden p-0 bg-transparent">
               {usersContent}
             </SheetBody>
           </SheetContent>

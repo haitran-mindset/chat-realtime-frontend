@@ -192,13 +192,13 @@ export default function ChatSidebar({
   return (
     <div className="flex flex-col h-full bg-transparent">
       {/* Tabs */}
-      <div className="flex border-b border-pink-100/30 dark:border-slate-800/40 bg-white/40 dark:bg-slate-950/20 shrink-0">
+      <div className="flex border-b border-border/60 bg-secondary/35 shrink-0 select-none">
         <button
           onClick={() => setActiveTab("rooms")}
-          className={`flex-1 py-3.5 text-xs font-bold uppercase tracking-wider text-center border-b-2 transition flex items-center justify-center gap-1.5 ${
+          className={`flex-1 py-3.5 text-xs font-bold uppercase tracking-wider text-center border-b-2 transition flex items-center justify-center gap-1.5 squishy cursor-pointer ${
             activeTab === "rooms"
-              ? "border-pink-400 text-pink-500 dark:text-pink-300 bg-pink-50/20 dark:bg-pink-950/10"
-              : "border-transparent text-slate-400 dark:text-slate-500 hover:text-pink-400"
+              ? "border-primary text-primary dark:text-pink-300 bg-primary/5"
+              : "border-transparent text-muted-foreground hover:text-primary"
           }`}
         >
           <MessageSquare className="h-3.5 w-3.5" />
@@ -206,16 +206,16 @@ export default function ChatSidebar({
         </button>
         <button
           onClick={() => setActiveTab("friends")}
-          className={`flex-1 py-3.5 text-xs font-bold uppercase tracking-wider text-center border-b-2 transition flex items-center justify-center gap-1.5 ${
+          className={`flex-1 py-3.5 text-xs font-bold uppercase tracking-wider text-center border-b-2 transition flex items-center justify-center gap-1.5 squishy cursor-pointer ${
             activeTab === "friends"
-              ? "border-pink-400 text-pink-500 dark:text-pink-300 bg-pink-50/20 dark:bg-pink-950/10"
-              : "border-transparent text-slate-400 dark:text-slate-500 hover:text-pink-400"
+              ? "border-primary text-primary dark:text-pink-300 bg-primary/5"
+              : "border-transparent text-muted-foreground hover:text-primary"
           }`}
         >
           <Users className="h-3.5 w-3.5" />
           Friends
           {pendingReceived.length > 0 && (
-            <span className="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full shrink-0 font-bold leading-none animate-pulse">
+            <span className="bg-destructive text-white text-[9px] px-1.5 py-0.5 rounded-full shrink-0 font-bold leading-none animate-pulse">
               {pendingReceived.length}
             </span>
           )}
@@ -229,10 +229,10 @@ export default function ChatSidebar({
               {/* Rooms Header with Toggle Plus Button */}
               <div className="flex items-center justify-between mb-3 shrink-0">
                 <div className="flex items-center gap-1.5 select-none">
-                  <h2 className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                  <h2 className="text-[10px] font-bold text-muted-foreground/85 uppercase tracking-wider">
                     Rooms List
                   </h2>
-                  <span className="bg-pink-100/60 dark:bg-pink-950/20 text-pink-500 dark:text-pink-300 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
+                  <span className="bg-primary/10 text-primary dark:text-pink-300 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
                     {rooms.length}
                   </span>
                 </div>
@@ -242,8 +242,8 @@ export default function ChatSidebar({
                   size="icon"
                   onClick={() => setShowCreateForm(!showCreateForm)}
                   className={cn(
-                    "h-6 w-6 rounded-lg text-slate-400 hover:text-pink-500 dark:hover:text-pink-350 hover:bg-pink-50/50 dark:hover:bg-slate-800/50 transition-all duration-300 squishy cursor-pointer",
-                    showCreateForm && "rotate-45 text-pink-500"
+                    "h-6 w-6 rounded-xl text-muted-foreground hover:text-primary hover:bg-secondary/60 transition-all duration-300 squishy cursor-pointer",
+                    showCreateForm && "rotate-45 text-primary"
                   )}
                   title="Create Room"
                 >
@@ -259,20 +259,20 @@ export default function ChatSidebar({
                     handleCreate();
                     setShowCreateForm(false);
                   }}
-                  className="mb-3 p-2 bg-pink-50/30 dark:bg-slate-900/30 border border-pink-100/20 dark:border-slate-800/20 rounded-2xl animate-fade-in"
+                  className="mb-3 p-2 bg-secondary/50 border border-border/70 rounded-2xl animate-fade-in"
                 >
                   <div className="flex gap-1.5">
                     <Input
                       value={createName}
                       onChange={(e) => setCreateName(e.target.value)}
                       placeholder="New room name..."
-                      className="h-8.5 text-[11px] bg-white/80 dark:bg-slate-950/80 border-pink-100/40 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus-visible:ring-pink-400/50 shadow-sm"
+                      className="h-8.5 text-[11px] bg-card border-border text-foreground rounded-xl focus-visible:ring-primary/30 shadow-sm"
                       autoFocus
                     />
                     <Button
                       type="submit"
                       size="sm"
-                      className="h-8.5 px-3 bg-linear-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white rounded-xl font-bold squishy shadow-sm text-xs shrink-0 cursor-pointer"
+                      className="h-8.5 px-3 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold squishy shadow-sm text-xs shrink-0 cursor-pointer"
                     >
                       Add
                     </Button>
@@ -291,17 +291,17 @@ export default function ChatSidebar({
                       {roomInvitations.map((invite) => (
                         <div
                           key={invite.roomId}
-                          className="flex items-center justify-between bg-white/60 dark:bg-slate-900/40 p-2.5 rounded-2xl border border-pink-100/30 dark:border-slate-800/30 gap-2 animate-fade-in"
+                          className="flex items-center justify-between bg-card border border-border/80 p-2.5 rounded-2xl gap-2 animate-fade-in shadow-sm shadow-pink-100/5"
                         >
                           <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-slate-700 dark:text-slate-200 truncate font-extrabold">
+                            <span className="text-xs text-foreground truncate font-extrabold">
                               #{invite.roomName}
                             </span>
-                            <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                            <span className="text-[10px] text-muted-foreground truncate">
                               Invited by {invite.inviterUsername}
                             </span>
                           </div>
-                          <div className="flex gap-1 shrink-0">
+                          <div className="flex gap-1.5 shrink-0">
                             <Button
                               size="sm"
                               className="h-6 w-6 p-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer font-bold shrink-0 transition-colors flex items-center justify-center"
@@ -312,7 +312,7 @@ export default function ChatSidebar({
                             </Button>
                             <Button
                               size="sm"
-                              className="h-6 w-6 p-0 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
+                              className="h-6 w-6 p-0 rounded-xl bg-destructive hover:bg-destructive/90 text-white cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
                               onClick={() => onRespondRoomInvite(invite.roomId, false)}
                               title="Decline"
                             >
@@ -375,16 +375,16 @@ export default function ChatSidebar({
                       {pendingReceived.map((req) => (
                         <div
                           key={req.userId}
-                          className="flex items-center justify-between bg-white/60 dark:bg-slate-900/40 p-2 rounded-2xl border border-pink-100/30 dark:border-slate-800/30 gap-2"
+                          className="flex items-center justify-between bg-card p-2 rounded-2xl border border-border gap-2"
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <Avatar className="h-7 w-7 shrink-0 border border-pink-150">
+                            <Avatar className="h-7 w-7 shrink-0 border border-primary/20">
                               <AvatarImage src={req.avatar} />
                               <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold">
                                 {req.username.charAt(0).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
-                            <span className="text-xs text-slate-700 dark:text-slate-200 truncate font-semibold">
+                            <span className="text-xs text-foreground truncate font-semibold">
                               {req.username}
                             </span>
                           </div>
@@ -399,7 +399,7 @@ export default function ChatSidebar({
                             </Button>
                             <Button
                               size="sm"
-                              className="h-6 w-6 p-0 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-600 dark:text-rose-450 cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
+                              className="h-6 w-6 p-0 rounded-xl bg-destructive/10 hover:bg-destructive/25 text-destructive cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
                               onClick={() => onRespondFriendRequest(req.userId, "decline")}
                               title="Decline"
                             >
@@ -414,15 +414,15 @@ export default function ChatSidebar({
 
                 {/* My Friends List */}
                 <div className="flex flex-col">
-                  <h3 className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 shrink-0">
+                  <h3 className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-wider mb-3 shrink-0">
                     My Friends ({friends.length})
                   </h3>
                   {friends.length === 0 ? (
-                    <div className="text-center py-6 px-4 border border-dashed border-pink-100/30 rounded-2xl shrink-0">
-                      <p className="text-xs text-slate-400 italic">
+                    <div className="text-center py-6 px-4 border border-dashed border-border/80 rounded-2xl shrink-0">
+                      <p className="text-xs text-muted-foreground italic">
                         No friends yet.
                       </p>
-                      <p className="text-[10px] text-slate-500 mt-1.5">
+                      <p className="text-[10px] text-muted-foreground/75 mt-1.5">
                         Add friends from the online list on the right!
                       </p>
                     </div>
@@ -437,13 +437,13 @@ export default function ChatSidebar({
                             onClick={() => onSelectUser(friend)}
                             className={`flex items-center justify-between px-3 py-2.5 rounded-2xl cursor-pointer transition border group ${
                               isActive
-                                ? "bg-gradient-to-r from-pink-400 to-rose-400 border-transparent text-white font-extrabold shadow-sm shadow-pink-200/30 dark:shadow-none"
-                                : "hover:bg-white/40 dark:hover:bg-slate-800/40 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-850"
+                                ? "bg-primary text-primary-foreground border-transparent font-extrabold shadow-sm shadow-pink-200/20"
+                                : "hover:bg-secondary/50 border-transparent text-foreground/80 hover:text-foreground"
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="relative shrink-0">
-                                <Avatar className="h-8 w-8 rounded-xl border border-pink-100/60 dark:border-slate-800">
+                                <Avatar className="h-8 w-8 rounded-xl border border-border/40">
                                   <AvatarImage src={friend.avatar} className="rounded-xl" />
                                   <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-xl">
                                     {friend.username.charAt(0).toUpperCase()}
@@ -460,7 +460,7 @@ export default function ChatSidebar({
                                   {friend.username}
                                 </span>
                                 {friend.bio && (
-                                  <span className={isActive ? "text-[10px] text-pink-100 truncate max-w-[130px]" : "text-[10px] text-slate-450 truncate max-w-[130px]"}>
+                                  <span className={isActive ? "text-[10px] text-pink-100 truncate max-w-[130px]" : "text-[10px] text-muted-foreground/85 truncate max-w-[130px]"}>
                                     {friend.bio}
                                   </span>
                                 )}
@@ -469,10 +469,10 @@ export default function ChatSidebar({
                             <Button
                               variant="ghost"
                               className={cn(
-                                "h-6 w-6 opacity-0 group-hover:opacity-100 rounded-full transition p-0 shrink-0",
+                                "h-6 w-6 opacity-0 group-hover:opacity-100 rounded-full transition p-0 shrink-0 cursor-pointer",
                                 isActive
                                   ? "text-white hover:bg-white/20"
-                                  : "text-slate-450 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-red-950/40"
+                                  : "text-muted-foreground hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-red-950/40"
                               )}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -492,27 +492,27 @@ export default function ChatSidebar({
                 {/* Pending Requests Sent */}
                 {pendingSent.length > 0 && (
                   <div className="mt-6 shrink-0">
-                    <h3 className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
+                    <h3 className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-wider mb-2">
                       Sent Requests ({pendingSent.length})
                     </h3>
                     <div className="space-y-1.5">
                       {pendingSent.map((req) => (
                         <div
                           key={req.userId}
-                          className="flex items-center justify-between bg-slate-50/20 dark:bg-slate-800/10 p-2 rounded-2xl border border-pink-100/10 dark:border-slate-800/20 gap-2"
+                          className="flex items-center justify-between bg-secondary/30 p-2 rounded-2xl border border-border/50 gap-2"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <Avatar className="h-6 w-6 shrink-0 border border-pink-50 opacity-60">
+                            <Avatar className="h-6 w-6 shrink-0 border border-border/40 opacity-60">
                               <AvatarImage src={req.avatar} />
                               <AvatarFallback className="text-[10px] bg-slate-700 text-white font-bold">
                                 {req.username.charAt(0).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
-                            <span className="text-xs text-slate-400 dark:text-slate-500 truncate font-medium italic">
+                            <span className="text-xs text-muted-foreground truncate font-medium italic">
                               {req.username}
                             </span>
                           </div>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 italic shrink-0 pr-1 select-none">
+                          <span className="text-[10px] text-muted-foreground/75 italic shrink-0 pr-1 select-none">
                             Pending
                           </span>
                         </div>
@@ -526,26 +526,26 @@ export default function ChatSidebar({
         </div>
       </Card>
 
-      <div className="p-3 border-t border-pink-100/20 dark:border-slate-800/30 bg-white/30 dark:bg-slate-950/10 shrink-0 flex items-center justify-between gap-2.5">
+      <div className="p-3 border-t border-border/60 bg-secondary/35 shrink-0 flex items-center justify-between gap-2.5 select-none">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <Avatar className="h-8.5 w-8.5 rounded-xl border border-pink-150 shrink-0">
+          <Avatar className="h-8.5 w-8.5 rounded-xl border border-primary/20 shrink-0">
             <AvatarImage src={myAvatar} alt="" className="rounded-xl" />
             <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold rounded-xl">
               {(myUsername || "?").charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+            <span className="text-xs font-bold text-foreground truncate">
               {myUsername || "Guest"}
             </span>
-            <span className="text-[9px] text-slate-450 dark:text-slate-400 truncate">
+            <span className="text-[9px] text-muted-foreground truncate">
               {myBio || "Status: Online 🌸"}
             </span>
           </div>
         </div>
         <Link
           to={ROUTES.SETTINGS}
-          className="flex items-center justify-center h-8.5 w-8.5 rounded-xl hover:bg-pink-100/40 dark:hover:bg-slate-800/60 border border-transparent hover:border-pink-100/20 text-slate-400 hover:text-pink-500 transition-all duration-300 squishy shrink-0"
+          className="flex items-center justify-center h-8.5 w-8.5 rounded-xl hover:bg-secondary/70 border border-transparent hover:border-border/30 text-muted-foreground hover:text-primary transition-all duration-300 squishy shrink-0"
           title="Settings"
         >
           <Settings className="h-4.5 w-4.5" />

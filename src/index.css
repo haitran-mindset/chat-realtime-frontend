@@ -4,46 +4,46 @@
 
 /* Custom Colors & Styling Variables */
 :root {
-  --radius: 1.25rem;
-  --radius-md: 1rem;
+  --radius: 1.5rem; /* Bubbly, extra rounded */
+  --radius-md: 1.15rem;
   --background: oklch(0.99 0.01 320); /* Super soft warm pinkish-white */
-  --foreground: oklch(0.25 0.05 320); /* Warm deep indigo-purple */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.25 0.05 320);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.25 0.05 320);
-  --primary: oklch(0.7 0.18 340); /* Beautiful pastel pink */
+  --foreground: oklch(0.22 0.06 320); /* Warm deep indigo-purple */
+  --card: oklch(1 0 0 / 80%);
+  --card-foreground: oklch(0.22 0.06 320);
+  --popover: oklch(1 0 0 / 90%);
+  --popover-foreground: oklch(0.22 0.06 320);
+  --primary: oklch(0.72 0.17 340); /* Beautiful pastel strawberry pink */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.92 0.05 240); /* Soft lavender blue */
-  --secondary-foreground: oklch(0.35 0.08 240);
+  --secondary: oklch(0.94 0.03 240); /* Sweet lavender blue */
+  --secondary-foreground: oklch(0.32 0.09 240);
   --muted: oklch(0.97 0.015 320);
   --muted-foreground: oklch(0.55 0.04 320);
   --accent: oklch(0.96 0.08 80); /* Soft banana/peach yellow */
   --accent-foreground: oklch(0.45 0.08 80);
-  --destructive: oklch(0.65 0.18 20); /* Soft coral red */
-  --border: oklch(0.94 0.02 320);
-  --input: oklch(0.94 0.02 320);
+  --destructive: oklch(0.68 0.16 20); /* Soft coral red */
+  --border: oklch(0.94 0.03 320);
+  --input: oklch(0.95 0.02 320);
   --ring: oklch(0.75 0.15 340);
 }
 
 .dark {
   --background: oklch(0.18 0.03 280); /* Deep pastel violet slate */
-  --foreground: oklch(0.96 0.01 280);
-  --card: oklch(0.22 0.04 280);
-  --card-foreground: oklch(0.96 0.01 280);
-  --popover: oklch(0.22 0.04 280);
-  --popover-foreground: oklch(0.96 0.01 280);
+  --foreground: oklch(0.97 0.01 280);
+  --card: oklch(0.22 0.04 280 / 80%);
+  --card-foreground: oklch(0.97 0.01 280);
+  --popover: oklch(0.22 0.04 280 / 90%);
+  --popover-foreground: oklch(0.97 0.01 280);
   --primary: oklch(0.75 0.16 340); /* Bright pastel pink in dark */
   --primary-foreground: oklch(0.2 0.05 340);
-  --secondary: oklch(0.28 0.06 280);
-  --secondary-foreground: oklch(0.96 0.01 280);
-  --muted: oklch(0.25 0.03 280);
-  --muted-foreground: oklch(0.75 0.05 280);
-  --accent: oklch(0.32 0.08 340);
-  --accent-foreground: oklch(0.96 0.01 280);
+  --secondary: oklch(0.26 0.05 280);
+  --secondary-foreground: oklch(0.95 0.02 280);
+  --muted: oklch(0.23 0.03 280);
+  --muted-foreground: oklch(0.72 0.04 280);
+  --accent: oklch(0.3 0.08 340);
+  --accent-foreground: oklch(0.97 0.01 280);
   --destructive: oklch(0.68 0.15 25);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.75 0.16 340);
 }
 
@@ -69,77 +69,82 @@
   --color-ring: var(--ring);
   --radius: var(--radius);
   --font-sans: "Quicksand", "Comfortaa", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Comfortaa", "Quicksand", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Custom Base Rules */
 * {
   border-color: var(--border);
-  outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
+  outline-color: color-mix(in oklch, var(--ring) 45%, transparent);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), sans-serif;
   overflow-x: hidden;
 }
 
 html {
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, button, label, input, textarea, select, [role="tab"] {
+  font-family: var(--font-heading), sans-serif;
 }
 
 /* Cute & Soft UI Helpers */
 .squishy {
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 .squishy:hover {
-  transform: scale(1.03);
+  transform: scale(1.035);
 }
 .squishy:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 .bounce-hover {
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 .bounce-hover:hover {
-  transform: translateY(-3px) scale(1.04) rotate(1deg);
+  transform: translateY(-3px) scale(1.03) rotate(0.5deg);
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
 }
 
 .dark .glass-panel {
-  background: rgba(30, 41, 59, 0.5);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(26, 31, 46, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Custom Rounded Scrollbars */
+/* Custom Rounded Scrollbars - Candy Styled */
 .scrollbar-thin::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-track {
-  background: oklch(0.96 0.02 320);
+  background: oklch(0.97 0.015 320);
   border-radius: 9999px;
 }
 .dark .scrollbar-thin::-webkit-scrollbar-track {
-  background: oklch(0.24 0.03 280);
+  background: oklch(0.22 0.03 280);
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: oklch(0.85 0.06 320);
+  background: oklch(0.82 0.08 340); /* Pastel primary/pinkish track */
   border-radius: 9999px;
-  border: 2px solid oklch(0.96 0.02 320);
+  border: 1px solid oklch(0.97 0.015 320);
 }
 .dark .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: oklch(0.45 0.06 320);
-  border: 2px solid oklch(0.24 0.03 280);
+  background: oklch(0.48 0.1 340);
+  border: 1px solid oklch(0.22 0.03 280);
 }
 
 /* Typing indicator animation */

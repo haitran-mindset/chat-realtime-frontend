@@ -25,7 +25,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const sheetContentVariants = cva(
-  "fixed z-50 flex flex-col gap-0 border-slate-700 bg-slate-800 shadow-xl transition-transform duration-300 ease-in-out",
+  "fixed z-50 flex flex-col gap-0 border-border bg-card shadow-2xl transition-transform duration-300 ease-in-out text-foreground",
   {
     variants: {
       side: {
@@ -60,8 +60,8 @@ const SheetContent = React.forwardRef<
     >
       {children}
       {showClose && (
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-slate-800">
-          <X className="h-4 w-4 text-slate-400" />
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-xl opacity-70 ring-offset-background transition-all hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary/50 hover:bg-secondary p-1">
+          <X className="h-4 w-4 text-muted-foreground" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
       )}
@@ -73,7 +73,7 @@ SheetContent.displayName = DialogPrimitive.Content.displayName;
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left p-4 border-b border-slate-700",
+      "flex flex-col space-y-1.5 text-center sm:text-left p-4 border-b border-border/80",
       className
     )}
     {...props}
@@ -87,7 +87,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold text-white", className)}
+    className={cn("text-base font-bold text-foreground", className)}
     {...props}
   />
 ));
@@ -99,7 +99,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-slate-400", className)}
+    className={cn("text-xs font-semibold text-muted-foreground", className)}
     {...props}
   />
 ));
