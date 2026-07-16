@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Settings, Users, MessageSquare, Plus } from "lucide-react";
+import { Settings, Users, MessageSquare, Plus, Check, X } from "lucide-react";
 import { ROUTES } from "@/routes";
 import { useSettingsStore } from "@/stores/settings-store";
 import { Card } from "@/components/ui/card";
@@ -37,6 +37,15 @@ interface ChatSidebarProps {
   onSelectUser: (user: OnlineUser | null) => void;
   onExitRoom: (roomId: string) => void;
   onKickMember: (roomId: string, targetUserId: string) => void;
+  roomInvitations: RoomInvitation[];
+  onRespondRoomInvite: (roomId: string, accept: boolean) => void;
+}
+
+export interface RoomInvitation {
+  roomId: string;
+  roomName: string;
+  inviterUsername: string;
+  createdAt: number;
 }
 
 
@@ -71,6 +80,8 @@ export default function ChatSidebar({
   onSelectUser,
   onExitRoom,
   onKickMember,
+  roomInvitations,
+  onRespondRoomInvite,
 }: ChatSidebarProps) {
   const myUsername = useSettingsStore((s) => s.username);
   const myAvatar = useSettingsStore((s) => s.avatar);
@@ -270,6 +281,50 @@ export default function ChatSidebar({
               )}
 
               <ScrollArea className="flex-1 min-h-0 pr-2">
+                {/* Room Invitations */}
+                {roomInvitations && roomInvitations.length > 0 && (
+                  <div className="mb-4 shrink-0">
+                    <h3 className="text-[10px] font-bold text-amber-500 dark:text-amber-400 uppercase tracking-wider mb-2">
+                      Room Invitations ({roomInvitations.length})
+                    </h3>
+                    <div className="space-y-1.5">
+                      {roomInvitations.map((invite) => (
+                        <div
+                          key={invite.roomId}
+                          className="flex items-center justify-between bg-white/60 dark:bg-slate-900/40 p-2.5 rounded-2xl border border-pink-100/30 dark:border-slate-800/30 gap-2 animate-fade-in"
+                        >
+                          <div className="flex flex-col min-w-0 flex-1">
+                            <span className="text-xs text-slate-700 dark:text-slate-200 truncate font-extrabold">
+                              #{invite.roomName}
+                            </span>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                              Invited by {invite.inviterUsername}
+                            </span>
+                          </div>
+                          <div className="flex gap-1 shrink-0">
+                            <Button
+                              size="sm"
+                              className="h-6 w-6 p-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer font-bold shrink-0 transition-colors flex items-center justify-center"
+                              onClick={() => onRespondRoomInvite(invite.roomId, true)}
+                              title="Accept"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="h-6 w-6 p-0 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
+                              onClick={() => onRespondRoomInvite(invite.roomId, false)}
+                              title="Decline"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-1.5 pb-2">
                   {(() => {
                     const sortedRooms = [...rooms].sort((a, b) => {
@@ -320,9 +375,9 @@ export default function ChatSidebar({
                       {pendingReceived.map((req) => (
                         <div
                           key={req.userId}
-                          className="flex items-center justify-between bg-white/60 dark:bg-slate-850/40 p-2 rounded-2xl border border-pink-100/30 dark:border-slate-800/30 gap-2"
+                          className="flex items-center justify-between bg-white/60 dark:bg-slate-900/40 p-2 rounded-2xl border border-pink-100/30 dark:border-slate-800/30 gap-2"
                         >
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
                             <Avatar className="h-7 w-7 shrink-0 border border-pink-150">
                               <AvatarImage src={req.avatar} />
                               <AvatarFallback className="text-[10px] bg-pink-100 text-pink-700 dark:bg-slate-700 dark:text-white font-bold">
@@ -336,18 +391,19 @@ export default function ChatSidebar({
                           <div className="flex gap-1 shrink-0">
                             <Button
                               size="sm"
-                              className="h-6 px-2 text.md rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white"
+                              className="h-6 w-6 p-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer font-bold shrink-0 transition-colors flex items-center justify-center"
                               onClick={() => onRespondFriendRequest(req.userId, "accept")}
+                              title="Accept"
                             >
-                              Accept
+                              <Check className="h-3.5 w-3.5" />
                             </Button>
                             <Button
                               size="sm"
-                              variant="ghost"
-                              className="h-6 px-2 text.md rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              className="h-6 w-6 p-0 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-600 dark:text-rose-450 cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
                               onClick={() => onRespondFriendRequest(req.userId, "decline")}
+                              title="Decline"
                             >
-                              Decline
+                              <X className="h-3.5 w-3.5" />
                             </Button>
                           </div>
                         </div>

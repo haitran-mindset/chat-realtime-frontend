@@ -163,6 +163,8 @@ export default function ChatPage({
       onInviteToRoom={handleInviteToRoom}
       onExitRoom={actions.exitRoom}
       onKickMember={actions.kickMember}
+      roomInvitations={chatState.roomInvitations}
+      onRespondRoomInvite={actions.respondToRoomInvite}
     />
   );
 }

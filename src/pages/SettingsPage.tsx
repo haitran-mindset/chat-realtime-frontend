@@ -96,31 +96,29 @@ export default function SettingsPage({
 }: SettingsPageProps) {
   const { socket, connected } = useSocket();
   const {
-    username,
-    avatar,
-    bio,
-    setUsername,
-    setAvatar,
-    setBio,
+    username: storeUsername,
+    avatar: storeAvatar,
+    bio: storeBio,
     setProfile,
-    hydrateFromServer,
   } = useSettingsStore();
 
   const [activeTab, setActiveTab] = useState<TabId>("profile");
   const [saving, setSaving] = useState(false);
 
+  // Local state for profile inputs to prevent instant global update before saving
+  const [username, setUsername] = useState(storeUsername || currentUsername || "");
+  const [avatar, setAvatar] = useState(storeAvatar || currentAvatar || "");
+  const [bio, setBio] = useState(storeBio || "");
+
+  // Update local states when store/hydration completes
+  useEffect(() => {
+    if (storeUsername) setUsername(storeUsername);
+    if (storeAvatar) setAvatar(storeAvatar);
+    if (storeBio) setBio(storeBio);
+  }, [storeUsername, storeAvatar, storeBio]);
+
   const displayUsername = username || currentUsername;
   const displayAvatar = avatar || currentAvatar;
-
-  useEffect(() => {
-    if (!username && !avatar) {
-      hydrateFromServer({
-        username: currentUsername,
-        avatar: currentAvatar,
-        bio: bio || "",
-      });
-    }
-  }, [currentUsername, currentAvatar, hydrateFromServer, username, avatar, bio]);
 
   const pickRandomAvatar = () => {
     const seed =
@@ -137,9 +135,9 @@ export default function SettingsPage({
     setSaving(true);
     const payload = {
       userId: currentUserId,
-      username: username || currentUsername,
+      username: username.trim() || currentUsername,
       avatar: avatar || currentAvatar,
-      bio: bio || "",
+      bio: bio.trim(),
     };
     socket.emit("update_profile", payload);
     setProfile(payload);
@@ -160,7 +158,7 @@ export default function SettingsPage({
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab)!;
 
   return (
-    <div className="h-screen w-screen flex items-center justify-center bg-gradient-to-tr from-pink-100/50 via-purple-50/30 to-sky-100/50 dark:from-slate-950 dark:via-purple-950/20 dark:to-indigo-950/30 relative overflow-hidden select-none p-4 sm:p-6 lg:p-8">
+    <div className="h-screen w-screen flex items-center justify-center bg-linear-to-tr from-pink-100/50 via-purple-50/30 to-sky-100/50 dark:from-slate-950 dark:via-purple-950/20 dark:to-indigo-950/30 relative overflow-hidden select-none p-4 sm:p-6 lg:p-8">
       {/* Background blobs */}
       <div className="absolute top-12 left-12 w-80 h-80 bg-pink-400/20 dark:bg-pink-900/10 rounded-full blur-3xl animate-blob pointer-events-none" />
       <div className="absolute bottom-12 right-12 w-80 h-80 bg-sky-300/20 dark:bg-indigo-900/10 rounded-full blur-3xl animate-blob-slow pointer-events-none" />
@@ -215,7 +213,7 @@ export default function SettingsPage({
                   className={cn(
                     "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer group",
                     isActive
-                      ? "bg-gradient-to-r from-pink-400/15 to-rose-400/10 text-pink-600 dark:text-pink-300 shadow-sm"
+                      ? "bg-linear-to-r from-pink-400/15 to-rose-400/10 text-pink-600 dark:text-pink-300 shadow-sm"
                       : "text-slate-500 dark:text-slate-400 hover:bg-pink-50/60 dark:hover:bg-slate-800/40 hover:text-slate-700 dark:hover:text-slate-200"
                   )}
                 >

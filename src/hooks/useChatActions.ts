@@ -31,6 +31,7 @@ export interface UseChatActionsReturn {
   sendFriendRequest: (targetUserId: string) => void;
   respondToFriendRequest: (targetUserId: string, action: "accept" | "decline") => void;
   removeFriend: (targetUserId: string) => void;
+  respondToRoomInvite: (roomId: string, accept: boolean) => void;
 }
 
 export function useChatActions({
@@ -189,6 +190,14 @@ export function useChatActions({
     [socket],
   );
 
+  const respondToRoomInvite = useCallback(
+    (roomId: string, accept: boolean) => {
+      if (!socket) return;
+      socket.emit("respond_to_room_invite", { roomId, accept });
+    },
+    [socket],
+  );
+
   return {
     sendMessage,
     sendTyping,
@@ -202,6 +211,7 @@ export function useChatActions({
     sendFriendRequest,
     respondToFriendRequest,
     removeFriend,
+    respondToRoomInvite,
   };
 }
 

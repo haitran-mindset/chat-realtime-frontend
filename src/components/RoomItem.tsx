@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreVertical, Lock, UserPlus } from "lucide-react";
+import { MoreVertical, Lock, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RoomListItem } from "@/types/room";
 
@@ -115,8 +115,8 @@ export function RoomItem({
                   onClick={() => onOpenInvite(room)}
                   className="text-xs font-semibold text-indigo-600 dark:text-indigo-300 rounded-xl focus:bg-indigo-50/50 dark:focus:bg-indigo-900/20 focus:text-indigo-700 flex items-center gap-2"
                 >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  Invite user
+                  <Users className="h-3.5 w-3.5" />
+                  User
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-pink-100/30 dark:bg-slate-800/40" />
               </>

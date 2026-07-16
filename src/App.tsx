@@ -98,7 +98,7 @@ export default function App() {
       <Toaster position="top-right" richColors duration={3000} />
       {!sbUser ? (
         <LoginScreen />
-      ) : !isProfileSetup || !storeUsername ? (
+      ) : !isProfileSetup ? (
         <ProfileSetupScreen
           email={sbUser.email || ""}
           onComplete={handleProfileComplete}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginScreen() {
   const [isLogin, setIsLogin] = useState(true);
@@ -12,6 +13,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [signUpSuccess, setSignUpSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,14 +59,14 @@ export default function LoginScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-tr from-pink-100 via-purple-50 to-sky-100 dark:from-slate-950 dark:via-purple-950/20 dark:to-indigo-950/30 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-linear-to-tr from-pink-100 via-purple-50 to-sky-100 dark:from-slate-950 dark:via-purple-950/20 dark:to-indigo-950/30 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Decorative gradient glowing circles */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-300/20 rounded-full blur-3xl" />
 
       <Card className="w-full max-w-md border-pink-100/30 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl shadow-xl shadow-pink-100/20 dark:shadow-none rounded-3xl relative z-10 p-2">
         <CardHeader className="text-center pb-4">
-          <CardTitle className="text-3xl font-extrabold bg-gradient-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent tracking-tight">
+          <CardTitle className="text-3xl font-extrabold bg-linear-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent tracking-tight">
             WeHeyChat
           </CardTitle>
           <CardDescription className="text-slate-500 dark:text-slate-400 font-semibold mt-2">
@@ -105,7 +107,7 @@ export default function LoginScreen() {
                   className={cn(
                     "py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition squishy",
                     isLogin
-                      ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-sm"
+                      ? "bg-linear-to-r from-pink-400 to-rose-400 text-white shadow-sm"
                       : "text-slate-400 dark:text-slate-500 hover:text-pink-400"
                   )}
                 >
@@ -117,7 +119,7 @@ export default function LoginScreen() {
                   className={cn(
                     "py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition squishy",
                     !isLogin
-                      ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-sm"
+                      ? "bg-linear-to-r from-pink-400 to-rose-400 text-white shadow-sm"
                       : "text-slate-400 dark:text-slate-500 hover:text-pink-400"
                   )}
                 >
@@ -142,21 +144,35 @@ export default function LoginScreen() {
               {/* Password Input */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider">Password</label>
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="bg-white/80 dark:bg-slate-950/80 border-pink-100 dark:border-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus-visible:ring-pink-400/50 rounded-2xl h-11"
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="bg-white/80 dark:bg-slate-950/80 border-pink-100 dark:border-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus-visible:ring-pink-400/50 rounded-2xl h-11 pr-11"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-450 hover:text-pink-500 dark:text-slate-500 dark:hover:text-pink-350 transition-colors cursor-pointer focus:outline-none flex items-center justify-center h-8 w-8 rounded-full"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4.5 w-4.5" />
+                    ) : (
+                      <Eye className="h-4.5 w-4.5" />
+                    )}
+                  </button>
+                </div>
               </div>
 
               {/* Submit Button */}
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-bold h-11 transition rounded-2xl squishy shadow-md shadow-pink-200/50 dark:shadow-none"
+                className="w-full bg-linear-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-bold h-11 transition rounded-2xl squishy shadow-md shadow-pink-200/50 dark:shadow-none"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">

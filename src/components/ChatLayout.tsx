@@ -53,6 +53,15 @@ interface ChatLayoutProps {
   onInviteToRoom: (roomId: string, targetUserId: string) => void;
   onExitRoom: (roomId: string) => void;
   onKickMember: (roomId: string, targetUserId: string) => void;
+  roomInvitations: RoomInvitation[];
+  onRespondRoomInvite: (roomId: string, accept: boolean) => void;
+}
+
+interface RoomInvitation {
+  roomId: string;
+  roomName: string;
+  inviterUsername: string;
+  createdAt: number;
 }
 
 
@@ -92,6 +101,8 @@ export function ChatLayout({
   onInviteToRoom,
   onExitRoom,
   onKickMember,
+  roomInvitations,
+  onRespondRoomInvite,
 }: ChatLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [usersOpen, setUsersOpen] = useState(false);
@@ -123,6 +134,8 @@ export function ChatLayout({
       }}
       onExitRoom={onExitRoom}
       onKickMember={onKickMember}
+      roomInvitations={roomInvitations}
+      onRespondRoomInvite={onRespondRoomInvite}
     />
   );
 

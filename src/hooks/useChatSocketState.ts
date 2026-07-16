@@ -29,6 +29,13 @@ export interface UseChatSocketStateParams {
   selectedUserId?: string;
 }
 
+export interface RoomInvitation {
+  roomId: string;
+  roomName: string;
+  inviterUsername: string;
+  createdAt: number;
+}
+
 export interface UseChatSocketStateReturn {
   rooms: RoomListItem[];
   currentRoom: string;
@@ -41,6 +48,7 @@ export interface UseChatSocketStateReturn {
   friends: Friend[];
   pendingSent: Array<{ userId: string; username: string; avatar: string; bio?: string }>;
   pendingReceived: Array<{ userId: string; username: string; avatar: string; bio?: string }>;
+  roomInvitations: RoomInvitation[];
 }
 
 
@@ -66,6 +74,7 @@ export function useChatSocketState({
   const [friends, setFriends] = useState<Friend[]>([]);
   const [pendingSent, setPendingSent] = useState<Array<{ userId: string; username: string; avatar: string; bio?: string }>>([]);
   const [pendingReceived, setPendingReceived] = useState<Array<{ userId: string; username: string; avatar: string; bio?: string }>>([]);
+  const [roomInvitations, setRoomInvitations] = useState<RoomInvitation[]>([]);
   const prevConnectedRef = useRef<boolean | null>(null);
 
   const setRole = useSettingsStore((s) => s.setRole);
@@ -77,12 +86,21 @@ export function useChatSocketState({
   }, [socket]);
 
   useEffect(() => {
+    const unsub = SocketEventBus.on("room_invitations_list", (invitations) => {
+      setRoomInvitations(invitations ?? []);
+    });
+    if (socket) socket.emit("get_room_invitations");
+    return () => unsub();
+  }, [socket]);
+
+  useEffect(() => {
     const unsub = SocketEventBus.onResyncRequest(() => {
       if (socket) {
         socket.emit("get_rooms");
         socket.emit("get_online_users");
         socket.emit("get_friends");
         socket.emit("get_room_history", { roomId: currentRoom });
+        socket.emit("get_room_invitations");
       }
     });
     return () => unsub();
@@ -141,10 +159,11 @@ export function useChatSocketState({
       toast.success(`Invited to #${data.roomName}`, {
         description: `${data.invitedBy} invited you to join this room`,
       });
+      socket.emit("get_room_invitations");
     };
-    socket.on("room_invite_received" as never, handler as never);
+    socket.on("room_invite_received", handler);
     return () => {
-      socket.off("room_invite_received" as never, handler as never);
+      socket.off("room_invite_received", handler);
     };
   }, [socket]);
 
@@ -323,22 +342,21 @@ export function useChatSocketState({
           timestamp: Date.now(),
         },
       ]);
-      if (data.userId !== currentUserId) {
-        toast(`${data.username ?? "Someone"} joined the room`);
-      }
     });
     socket.on("user_left_room", (data) => {
-      setSystemMessages((prev) => [
-        ...prev,
-        {
-          type: "system" as const,
-          message: `${data.username} left the room`,
-          ...data,
-          timestamp: Date.now(),
-        },
-      ]);
-      if (data.userId !== currentUserId) {
-        toast(`${data.username ?? "Someone"} left the room`);
+      if (data.action === "exit") {
+        setSystemMessages((prev) => [
+          ...prev,
+          {
+            type: "system" as const,
+            message: `${data.username} left the room`,
+            ...data,
+            timestamp: Date.now(),
+          },
+        ]);
+        if (data.userId !== currentUserId) {
+          toast(`${data.username ?? "Someone"} left the room`);
+        }
       }
     });
     return () => {
@@ -422,6 +440,7 @@ export function useChatSocketState({
     friends,
     pendingSent,
     pendingReceived,
+    roomInvitations,
   };
 }
 

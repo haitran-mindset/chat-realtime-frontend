@@ -168,6 +168,8 @@ class SocketManagerImpl {
     s.on("private_history", (p) => bus.emit("private_history", p));
     s.on("friend_request_received", (p) => bus.emit("friend_request_received", p));
     s.on("friend_request_accepted", (p) => bus.emit("friend_request_accepted", p));
+    s.on("room_invitations_list", (p) => bus.emit("room_invitations_list", p));
+    s.on("room_invite_received", (p) => bus.emit("room_invite_received", p));
 
   }
 
