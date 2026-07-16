@@ -117,8 +117,8 @@ export default function SettingsPage({
     if (storeBio) setBio(storeBio);
   }, [storeUsername, storeAvatar, storeBio]);
 
-  const displayUsername = username || currentUsername;
-  const displayAvatar = avatar || currentAvatar;
+  const previewUsername = storeUsername || currentUsername;
+  const previewAvatar = storeAvatar || currentAvatar;
 
   const pickRandomAvatar = () => {
     const seed =
@@ -184,14 +184,14 @@ export default function SettingsPage({
           <div className="px-4 py-5 border-b border-border/60">
             <div className="flex flex-col items-center gap-2 text-center select-none">
               <Avatar className="h-14 w-14 rounded-2xl border-2 border-primary/20 shadow-sm">
-                <AvatarImage src={displayAvatar} alt="" className="rounded-2xl" />
+                <AvatarImage src={previewAvatar} alt="" className="rounded-2xl" />
                 <AvatarFallback className="text-lg bg-primary/10 text-primary font-bold rounded-2xl">
-                  {displayUsername?.charAt(0)?.toUpperCase() ?? "?"}
+                  {previewUsername?.charAt(0)?.toUpperCase() ?? "?"}
                 </AvatarFallback>
               </Avatar>
               <div>
                 <p className="text-sm font-bold text-foreground truncate max-w-[140px]">
-                  {displayUsername}
+                  {previewUsername}
                 </p>
                 <p className="text-[10px] text-muted-foreground font-semibold mt-0.5 truncate max-w-[140px]">
                   {bio || "No bio yet 🌸"}
@@ -287,7 +287,7 @@ export default function SettingsPage({
                   </Label>
                   <Input
                     id="username"
-                    value={displayUsername}
+                    value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Your display name"
                     className="rounded-2xl"
@@ -302,9 +302,9 @@ export default function SettingsPage({
                   <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 bg-secondary/50 rounded-[1.75rem] border border-border/80">
                     {/* Preview */}
                     <Avatar className="h-16 w-16 rounded-2xl border-2 border-primary/20 shadow-sm shrink-0 transition-transform duration-300 hover:scale-105 select-none">
-                      <AvatarImage src={displayAvatar} alt="" className="rounded-2xl" />
+                      <AvatarImage src={avatar || currentAvatar} alt="" className="rounded-2xl" />
                       <AvatarFallback className="text-xl bg-primary/10 text-primary font-bold rounded-2xl">
-                        {displayUsername?.charAt(0)?.toUpperCase() ?? "?"}
+                        {(username || currentUsername)?.charAt(0)?.toUpperCase() ?? "?"}
                       </AvatarFallback>
                     </Avatar>
                     {/* Seeds */}
@@ -315,7 +315,7 @@ export default function SettingsPage({
                       <div className="flex flex-wrap justify-center sm:justify-start gap-2">
                         {AVATAR_SEEDS.map((seed) => {
                           const url = DICE_BEAR_BASE + seed;
-                          const selected = displayAvatar === url;
+                          const selected = (avatar || currentAvatar) === url;
                           return (
                             <button
                               key={seed}
