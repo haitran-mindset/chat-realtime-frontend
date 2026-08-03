@@ -459,8 +459,8 @@ export default function SettingsPage({
                             <div className="w-2/3 h-0.5 bg-slate-200 rounded-xs" />
                           </div>
                           <div className="flex gap-0.5 items-start justify-end">
-                            <div className="w-1/2 h-0.5 bg-indigo-500/20 rounded-xs" />
-                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-500/40 shrink-0" />
+                            <div className="w-1/2 h-0.5 bg-pink-500/20 rounded-xs" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-pink-500/40 shrink-0" />
                           </div>
                         </div>
                         <div className="w-full h-1.5 rounded-xs bg-slate-100 border border-slate-200/50" />
@@ -499,15 +499,15 @@ export default function SettingsPage({
                             <div className="w-2/3 h-0.5 bg-slate-800 rounded-xs" />
                           </div>
                           <div className="flex gap-0.5 items-start justify-end">
-                            <div className="w-1/2 h-0.5 bg-indigo-500/40 rounded-xs" />
-                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
+                            <div className="w-1/2 h-0.5 bg-pink-500/40 rounded-xs" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-pink-500 shrink-0" />
                           </div>
                         </div>
                         <div className="w-full h-1.5 rounded-xs bg-slate-900 border border-slate-800/50" />
                       </div>
                     </div>
                     <div className="flex items-center justify-center gap-1.5 text-xs font-bold py-0.5">
-                      <Moon className="h-3.5 w-3.5 text-indigo-400" />
+                      <Moon className="h-3.5 w-3.5 text-pink-400" />
                       <span>Dark</span>
                     </div>
                   </button>
