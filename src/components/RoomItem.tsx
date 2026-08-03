@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreVertical, Lock, Users } from "lucide-react";
+import { MoreVertical, Lock, Users, Edit3, Trash2, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RoomListItem } from "@/types/room";
 
@@ -47,7 +47,7 @@ export function RoomItem({
 }: RoomItemProps) {
   if (isRenaming) {
     return (
-      <div className="flex items-center gap-1.5 py-1 px-1">
+      <div className="flex items-center gap-1 py-1 px-1 bg-secondary/20 rounded-lg">
         <Input
           value={renameValue}
           onChange={(e) => onRenameValueChange(e.target.value)}
@@ -55,13 +55,13 @@ export function RoomItem({
             if (e.key === "Enter") onRenameSubmit();
             if (e.key === "Escape") onRenameCancel();
           }}
-          className="h-9 flex-1 text-xs bg-card border-border text-foreground rounded-xl focus-visible:ring-primary/30"
+          className="h-7 text-xs bg-card border-border text-foreground rounded-md focus-visible:ring-primary/20 flex-1"
           autoFocus
         />
         <Button
           size="sm"
           onClick={onRenameSubmit}
-          className="h-9 px-3 text-xs bg-primary hover:bg-primary/90 text-white rounded-xl squishy cursor-pointer"
+          className="h-7 px-2.5 text-xs bg-primary hover:bg-primary/90 text-white rounded-md cursor-pointer shrink-0"
         >
           Save
         </Button>
@@ -69,7 +69,7 @@ export function RoomItem({
           size="sm"
           variant="outline"
           onClick={onRenameCancel}
-          className="h-9 px-3 text-xs border-border text-muted-foreground hover:bg-secondary rounded-xl cursor-pointer"
+          className="h-7 px-2 text-xs border-border text-muted-foreground hover:bg-secondary rounded-md cursor-pointer shrink-0"
         >
           Cancel
         </Button>
@@ -78,20 +78,19 @@ export function RoomItem({
   }
 
   return (
-    <div className="group flex items-center gap-1.5 rounded-2xl">
+    <div className="group flex items-center gap-1 rounded-lg">
       <Button
         variant="ghost"
         className={cn(
-          "flex-1 justify-start font-semibold h-10 px-3.5 rounded-2xl transition-all duration-300 gap-1.5 cursor-pointer",
+          "flex-1 justify-start font-medium h-8 px-2.5 rounded-lg transition-all gap-1.5 cursor-pointer text-xs relative",
           isActive
-            ? "bg-primary text-primary-foreground font-extrabold shadow-md shadow-pink-200/20"
-            : "text-muted-foreground hover:bg-secondary/65 border border-transparent hover:text-foreground"
+            ? "bg-primary text-primary-foreground font-bold"
+            : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground border border-transparent"
         )}
         onClick={() => onSelect(room.id)}
       >
-        {/* Lock icon for private rooms */}
         {room.isPrivate && !isGeneral && (
-          <Lock className={cn("h-3 w-3 shrink-0", isActive ? "text-white/70" : "text-muted-foreground")} />
+          <Lock className={cn("h-3 w-3 shrink-0", isActive ? "text-primary-foreground/80" : "text-muted-foreground/60")} />
         )}
         <span className="truncate"># {room.name}</span>
       </Button>
@@ -101,47 +100,52 @@ export function RoomItem({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="h-8 w-8 shrink-0 rounded-xl text-muted-foreground hover:text-primary hover:bg-secondary/80 border border-border/30 inline-flex items-center justify-center transition shadow-sm squishy cursor-pointer"
+              className={cn(
+                "h-6 w-6 shrink-0 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-secondary/80 inline-flex items-center justify-center transition cursor-pointer border border-transparent",
+                isActive && "text-primary-foreground/70 hover:text-primary-foreground hover:bg-white/10"
+              )}
               aria-label="Room options"
             >
-              <MoreVertical className="h-4 w-4" />
+              <MoreVertical className="h-3.5 w-3.5" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44 border-border bg-card/95 backdrop-blur-xl rounded-2xl shadow-xl p-1">
-            {/* Invite — only for room owner */}
+          <DropdownMenuContent align="end" className="w-40 border-border bg-card/95 backdrop-blur-md rounded-xl shadow-lg p-1">
             {isOwner && (
               <>
                 <DropdownMenuItem
                   onClick={() => onOpenInvite(room)}
-                  className="text-xs font-semibold text-primary rounded-xl focus:bg-primary/10 focus:text-primary flex items-center gap-2"
+                  className="text-xs font-medium text-foreground rounded-lg focus:bg-primary/10 focus:text-primary flex items-center gap-2"
                 >
-                  <Users className="h-3.5 w-3.5" />
+                  <Users className="h-3.5 w-3.5 text-muted-foreground" />
                   Invite User
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-border/60" />
               </>
             )}
             {isOwner && (
-              <DropdownMenuItem
-                onClick={() => onOpenRename(room)}
-                className="text-xs font-semibold text-foreground rounded-xl focus:bg-secondary focus:text-foreground"
-              >
-                Rename
-              </DropdownMenuItem>
-            )}
-            {isOwner && (
-              <DropdownMenuItem
-                className="text-xs font-semibold text-destructive rounded-xl focus:bg-destructive/10 focus:text-destructive"
-                onClick={() => onOpenDeleteConfirm(room)}
-              >
-                Delete
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem
+                  onClick={() => onOpenRename(room)}
+                  className="text-xs font-medium text-foreground rounded-lg focus:bg-secondary flex items-center gap-2"
+                >
+                  <Edit3 className="h-3.5 w-3.5 text-muted-foreground" />
+                  Rename
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-xs font-medium text-destructive rounded-lg focus:bg-destructive/10 focus:text-destructive flex items-center gap-2"
+                  onClick={() => onOpenDeleteConfirm(room)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete
+                </DropdownMenuItem>
+              </>
             )}
             {!isOwner && (
               <DropdownMenuItem
-                className="text-xs font-semibold text-destructive rounded-xl focus:bg-destructive/10 focus:text-destructive"
+                className="text-xs font-medium text-destructive rounded-lg focus:bg-destructive/10 focus:text-destructive flex items-center gap-2"
                 onClick={() => onOpenLeaveConfirm?.(room)}
               >
+                <LogOut className="h-3.5 w-3.5" />
                 Leave Room
               </DropdownMenuItem>
             )}

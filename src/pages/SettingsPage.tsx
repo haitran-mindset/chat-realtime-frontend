@@ -14,6 +14,9 @@ import {
   Sparkles,
   Clock,
   Lock,
+  Sun,
+  Moon,
+  Monitor,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,19 +74,19 @@ function ComingSoonCard({
   icon: React.ElementType;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 py-16 px-8 text-center select-none animate-fade-in">
-      <div className="w-16 h-16 rounded-[1.25rem] bg-primary/10 flex items-center justify-center shadow-inner">
-        <Icon className="h-8 w-8 text-primary dark:text-pink-300" />
+    <div className="flex flex-col items-center justify-center gap-3 py-16 px-6 text-center select-none animate-fade-in">
+      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
+        <Icon className="h-5 w-5 text-primary" />
       </div>
       <div className="space-y-1">
-        <p className="text-base font-bold text-foreground">{title}</p>
-        <p className="text-xs font-semibold text-muted-foreground max-w-xs leading-relaxed">
+        <p className="text-sm font-bold text-foreground">{title}</p>
+        <p className="text-[11px] text-muted-foreground max-w-xs leading-relaxed">
           {description}
         </p>
       </div>
-      <div className="flex items-center gap-1.5 bg-primary/10 border border-primary/25 rounded-full px-4 py-1.5 shadow-sm">
-        <Clock className="h-3.5 w-3.5 text-primary" />
-        <span className="text-xs font-bold text-primary dark:text-pink-300">Coming soon 🌸</span>
+      <div className="flex items-center gap-1 bg-secondary border border-border rounded-full px-3 py-1 mt-2">
+        <Clock className="h-3 w-3 text-muted-foreground" />
+        <span className="text-[10px] font-semibold text-muted-foreground">Under Development</span>
       </div>
     </div>
   );
@@ -105,12 +108,17 @@ export default function SettingsPage({
   const [activeTab, setActiveTab] = useState<TabId>("profile");
   const [saving, setSaving] = useState(false);
 
-  // Local state for profile inputs to prevent instant global update before saving
+  // Local state for profile inputs
   const [username, setUsername] = useState(storeUsername || currentUsername || "");
   const [avatar, setAvatar] = useState(storeAvatar || currentAvatar || "");
   const [bio, setBio] = useState(storeBio || "");
 
-  // Update local states when store/hydration completes
+  // Theme states
+  const [theme, setThemeState] = useState<"light" | "dark" | "system">(() => {
+    return (localStorage.getItem("theme") as "light" | "dark" | "system") || "light";
+  });
+
+  // Update local states when store hydration completes
   useEffect(() => {
     if (storeUsername) setUsername(storeUsername);
     if (storeAvatar) setAvatar(storeAvatar);
@@ -141,7 +149,7 @@ export default function SettingsPage({
     };
     socket.emit("update_profile", payload);
     setProfile(payload);
-    toast.success("Profile updated");
+    toast.success("Profile updated successfully");
     setSaving(false);
   }, [
     socket,
@@ -155,53 +163,72 @@ export default function SettingsPage({
     setProfile,
   ]);
 
+  const handleThemeChange = (newTheme: "light" | "dark" | "system") => {
+    setThemeState(newTheme);
+    localStorage.setItem("theme", newTheme);
+    const root = window.document.documentElement;
+    if (newTheme === "dark") {
+      root.classList.add("dark");
+    } else if (newTheme === "light") {
+      root.classList.remove("dark");
+    } else {
+      // System
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mediaQuery.matches) {
+        root.classList.add("dark");
+      } else {
+        root.classList.remove("dark");
+      }
+    }
+    toast.success(`Theme switched to ${newTheme}`);
+  };
+
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab)!;
 
   return (
-    <div className="h-screen w-screen flex items-center justify-center bg-background relative overflow-hidden select-none p-4 sm:p-6 lg:p-8">
-      {/* Background blobs */}
-      <div className="absolute top-12 left-12 w-80 h-80 bg-pink-400/15 dark:bg-pink-900/5 rounded-full blur-3xl animate-blob pointer-events-none" />
-      <div className="absolute bottom-12 right-12 w-80 h-80 bg-sky-300/15 dark:bg-indigo-900/5 rounded-full blur-3xl animate-blob-slow pointer-events-none" />
-      <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-purple-300/10 dark:bg-purple-950/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="h-screen w-screen flex items-center justify-center bg-background relative overflow-hidden select-none p-4 sm:p-6 lg:p-8 font-sans">
+      {/* Visual glowing backgrounds */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
-      {/* Main card */}
-      <div className="w-full h-full max-w-[920px] max-h-[680px] flex rounded-[2rem] border border-border bg-card/90 backdrop-blur-2xl shadow-2xl shadow-pink-200/10 dark:shadow-none relative z-10 overflow-hidden">
-
-        {/* ── Sidebar ── */}
-        <aside className="w-52 shrink-0 flex flex-col border-r border-border/60 bg-secondary/15 backdrop-blur-sm">
-          {/* Sidebar header */}
-          <div className="h-16 flex items-center px-4 border-b border-border/60">
+      {/* Settings Grid Panel */}
+      <div className="w-full h-full max-w-[860px] max-h-[600px] flex rounded-xl border border-border bg-card/65 backdrop-blur-xl shadow-xl overflow-hidden relative z-10">
+        
+        {/* ── Settings Navigation Panel ── */}
+        <aside className="w-48 sm:w-52 shrink-0 flex flex-col border-r border-border/80 bg-secondary/10">
+          {/* Header back link */}
+          <div className="h-14 flex items-center px-4 border-b border-border/85 select-none">
             <Link
               to={ROUTES.HOME}
-              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors text-sm font-bold group"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors group"
             >
-              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
               Back to Chat
             </Link>
           </div>
 
-          {/* User preview */}
-          <div className="px-4 py-5 border-b border-border/60">
-            <div className="flex flex-col items-center gap-2 text-center select-none">
-              <Avatar className="h-14 w-14 rounded-2xl border-2 border-primary/20 shadow-sm">
-                <AvatarImage src={previewAvatar} alt="" className="rounded-2xl" />
-                <AvatarFallback className="text-lg bg-primary/10 text-primary font-bold rounded-2xl">
+          {/* Mini User details */}
+          <div className="px-4 py-4 border-b border-border/85">
+            <div className="flex items-center gap-2.5 min-w-0 select-none">
+              <Avatar className="h-9 w-9 border border-border shadow-xs shrink-0">
+                <AvatarImage src={previewAvatar} alt="" />
+                <AvatarFallback className="text-[10px] bg-primary/10 text-primary font-bold">
                   {previewUsername?.charAt(0)?.toUpperCase() ?? "?"}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <p className="text-sm font-bold text-foreground truncate max-w-[140px]">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-foreground truncate">
                   {previewUsername}
                 </p>
-                <p className="text-[10px] text-muted-foreground font-semibold mt-0.5 truncate max-w-[140px]">
-                  {bio || "No bio yet 🌸"}
+                <p className="text-[9px] text-muted-foreground truncate mt-0.5">
+                  {bio || "Status active"}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Nav items */}
-          <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto scrollbar-thin">
+          {/* Navigation Item Lists */}
+          <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto scrollbar-thin">
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const isActive = activeTab === id;
               return (
@@ -209,10 +236,10 @@ export default function SettingsPage({
                   key={id}
                   onClick={() => setActiveTab(id)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer group squishy",
+                    "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer group",
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "text-muted-foreground hover:bg-secondary/65 hover:text-foreground"
+                      ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                      : "text-muted-foreground hover:bg-secondary/40 hover:text-foreground"
                   )}
                 >
                   <Icon
@@ -220,20 +247,20 @@ export default function SettingsPage({
                       "h-4 w-4 shrink-0 transition-colors",
                       isActive
                         ? "text-primary-foreground"
-                        : "text-muted-foreground group-hover:text-foreground"
+                        : "text-muted-foreground/80 group-hover:text-foreground"
                     )}
                   />
                   <span className="flex-1 text-left">{label}</span>
                   {isActive && (
-                    <ChevronRight className="h-3.5 w-3.5 text-primary-foreground" />
+                    <ChevronRight className="h-3.5 w-3.5 text-primary-foreground/80" />
                   )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Sign out */}
-          <div className="px-2 py-3 border-t border-border/60">
+          {/* Log out option */}
+          <div className="p-2 border-t border-border/85">
             <button
               onClick={async () => {
                 const { error } = await supabase.auth.signOut();
@@ -243,7 +270,7 @@ export default function SettingsPage({
                   toast.success("Signed out successfully");
                 }
               }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-destructive hover:bg-destructive/10 transition-all duration-200 cursor-pointer squishy"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 transition-all cursor-pointer"
             >
               <Lock className="h-4 w-4 shrink-0" />
               Sign Out
@@ -251,37 +278,38 @@ export default function SettingsPage({
           </div>
         </aside>
 
-        {/* ── Content Area ── */}
+        {/* ── Settings Content Container ── */}
         <main className="flex-1 flex flex-col min-w-0 bg-transparent">
-          {/* Content header */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-border/60 bg-secondary/35 shrink-0 select-none">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+          {/* Header title */}
+          <div className="h-14 flex items-center justify-between px-6 border-b border-border/85 bg-secondary/5 shrink-0 select-none">
+            <div className="flex items-center gap-2">
+              <div className="w-5.5 h-5.5 rounded bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
                 <activeNav.icon className="h-3.5 w-3.5 text-primary" />
               </div>
-              <h1 className="text-base font-extrabold text-foreground tracking-tight">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 {activeNav.label}
-              </h1>
+              </h2>
             </div>
-            <span className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-widest">
-              Settings
+            <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest">
+              Settings Panel
             </span>
           </div>
 
-          {/* Scrollable content */}
-          <div className="flex-1 overflow-y-auto scrollbar-thin p-6">
-            {/* ─── Profile Tab ─── */}
+          {/* Scrollable content pane */}
+          <div className="flex-1 overflow-y-auto scrollbar-thin p-6 select-text">
+            
+            {/* PROFILE TAB */}
             {activeTab === "profile" && (
-              <div className="space-y-6 max-w-lg animate-fade-in select-none">
-                <p className="text-xs text-muted-foreground font-semibold leading-relaxed">
-                  Update your display name, avatar, and bio status message.
+              <div className="space-y-5 max-w-md animate-fade-in">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  Update your personal identity details, status, and seed avatar.
                 </p>
 
-                {/* Username */}
-                <div className="space-y-2">
+                {/* Display name input */}
+                <div className="space-y-1.5">
                   <Label
                     htmlFor="username"
-                    className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-widest"
+                    className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider"
                   >
                     Username
                   </Label>
@@ -289,30 +317,30 @@ export default function SettingsPage({
                     id="username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Your display name"
-                    className="rounded-2xl"
+                    placeholder="Display name"
+                    className="rounded-lg h-9 text-xs"
                   />
                 </div>
 
-                {/* Avatar picker */}
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold text-muted-foreground/85 uppercase tracking-widest">
+                {/* Avatar picker grid */}
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                     Avatar
                   </Label>
-                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 bg-secondary/50 rounded-[1.75rem] border border-border/80">
-                    {/* Preview */}
-                    <Avatar className="h-16 w-16 rounded-2xl border-2 border-primary/20 shadow-sm shrink-0 transition-transform duration-300 hover:scale-105 select-none">
-                      <AvatarImage src={avatar || currentAvatar} alt="" className="rounded-2xl" />
-                      <AvatarFallback className="text-xl bg-primary/10 text-primary font-bold rounded-2xl">
+                  <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-secondary/20 rounded-xl border border-border/60">
+                    <Avatar className="h-12 w-12 border border-border bg-card shadow-xs shrink-0 select-none">
+                      <AvatarImage src={avatar || currentAvatar} alt="" />
+                      <AvatarFallback className="text-sm bg-primary/10 text-primary font-bold">
                         {(username || currentUsername)?.charAt(0)?.toUpperCase() ?? "?"}
                       </AvatarFallback>
                     </Avatar>
-                    {/* Seeds */}
-                    <div className="flex-1 space-y-2 text-center sm:text-left">
-                      <p className="text-[10px] text-muted-foreground font-semibold">
-                        Pick a preset or generate a random one
+                    
+                    <div className="flex-1 space-y-2 text-center sm:text-left min-w-0">
+                      <p className="text-[9px] text-muted-foreground">
+                        Select a seed preset or trigger random avatar
                       </p>
-                      <div className="flex flex-wrap justify-center sm:justify-start gap-2">
+                      
+                      <div className="flex flex-wrap justify-center sm:justify-start gap-1.5">
                         {AVATAR_SEEDS.map((seed) => {
                           const url = DICE_BEAR_BASE + seed;
                           const selected = (avatar || currentAvatar) === url;
@@ -322,10 +350,10 @@ export default function SettingsPage({
                               type="button"
                               onClick={() => setAvatar(url)}
                               className={cn(
-                                "w-9 h-9 rounded-xl overflow-hidden border-2 transition-all duration-200 hover:scale-110 cursor-pointer",
+                                "w-7.5 h-7.5 rounded-lg overflow-hidden border bg-card transition-all cursor-pointer",
                                 selected
-                                  ? "border-primary ring-2 ring-primary/25 shadow-sm"
-                                  : "border-border hover:border-primary/40"
+                                  ? "border-primary shadow-xs"
+                                  : "border-border hover:border-primary/50"
                               )}
                             >
                               <img
@@ -341,7 +369,7 @@ export default function SettingsPage({
                           variant="outline"
                           size="icon"
                           onClick={pickRandomAvatar}
-                          className="border-pink-200 text-pink-500 hover:bg-pink-50 rounded-xl hover:text-pink-600 h-9 w-9 cursor-pointer shadow-sm flex items-center justify-center group"
+                          className="border-border text-foreground hover:bg-secondary rounded-lg h-7.5 w-7.5 cursor-pointer flex items-center justify-center group shadow-xs"
                           title="Random Avatar"
                         >
                           <RotateCw className="h-3.5 w-3.5 transition-transform group-hover:rotate-180 duration-500" />
@@ -351,11 +379,11 @@ export default function SettingsPage({
                   </div>
                 </div>
 
-                {/* Bio */}
-                <div className="space-y-2">
+                {/* Status/Bio textarea */}
+                <div className="space-y-1.5">
                   <Label
                     htmlFor="bio"
-                    className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-widest"
+                    className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider"
                   >
                     Bio / Status message
                   </Label>
@@ -363,28 +391,28 @@ export default function SettingsPage({
                     id="bio"
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    placeholder="A short status or bio..."
+                    placeholder="Enter status updates..."
                     rows={3}
-                    className="rounded-2xl shadow-sm resize-none scrollbar-thin"
+                    className="rounded-lg text-xs resize-none scrollbar-thin"
                   />
                 </div>
 
-                {/* Save button */}
-                <div className="pt-1">
+                {/* Save profile */}
+                <div className="pt-2">
                   <Button
                     onClick={handleSaveProfile}
                     disabled={saving}
-                    className="bg-primary hover:bg-primary/95 text-white font-bold h-11 px-8 rounded-2xl squishy shadow-md shadow-pink-200/20 dark:shadow-none cursor-pointer text-xs"
+                    className="premium-btn-gradient hover:opacity-95 text-white font-bold h-9.5 px-6 rounded-lg shadow-sm cursor-pointer text-xs"
                   >
                     {saving ? (
-                      <span className="flex items-center gap-2">
-                        <RotateCw className="h-4 w-4 animate-spin" />
-                        Saving…
+                      <span className="flex items-center gap-1.5 text-xs">
+                        <RotateCw className="h-3.5 w-3.5 animate-spin" />
+                        Saving...
                       </span>
                     ) : (
-                      <span className="flex items-center gap-2">
-                        <Sparkles className="h-4 w-4" />
-                        Update Profile
+                      <span className="flex items-center gap-1.5 text-xs">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Save Changes
                       </span>
                     )}
                   </Button>
@@ -392,39 +420,167 @@ export default function SettingsPage({
               </div>
             )}
 
-            {/* ─── Appearance Tab ─── */}
+            {/* APPEARANCE TAB */}
             {activeTab === "appearance" && (
-              <ComingSoonCard
-                icon={Palette}
-                title="Theme & Appearance"
-                description="Sweet pastel theme is currently active. More themes, font sizes and color schemes coming soon."
-              />
+              <div className="space-y-6 max-w-lg animate-fade-in">
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-foreground">Theme & Appearance</p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Customize the visual style of your workspace application interface.
+                  </p>
+                </div>
+
+                {/* Grid cards for Theme Selection */}
+                <div className="grid grid-cols-3 gap-4 pt-1">
+                  {/* Light theme */}
+                  <button
+                    type="button"
+                    onClick={() => handleThemeChange("light")}
+                    className={cn(
+                      "flex flex-col items-stretch gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-800 shadow-xs",
+                      theme === "light"
+                        ? "ring-2 ring-primary border-primary"
+                        : "hover:bg-slate-100/50"
+                    )}
+                  >
+                    {/* Mockup Preview */}
+                    <div className="w-full aspect-[16/10] rounded-lg border border-slate-200 bg-slate-50 overflow-hidden p-1.5 flex gap-1.5 select-none shadow-inner">
+                      {/* Left Sidebar Mock */}
+                      <div className="w-1/4 h-full rounded bg-slate-200/60 flex flex-col gap-1 p-0.5">
+                        <div className="w-full h-1 rounded-xs bg-slate-300/80" />
+                        <div className="w-2/3 h-0.5 rounded-xs bg-slate-300/50" />
+                        <div className="w-3/4 h-0.5 rounded-xs bg-slate-300/50" />
+                      </div>
+                      {/* Chat Feed Mock */}
+                      <div className="flex-1 h-full rounded bg-white flex flex-col justify-between p-1 border border-slate-100">
+                        <div className="space-y-1">
+                          <div className="flex gap-0.5 items-start">
+                            <div className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
+                            <div className="w-2/3 h-0.5 bg-slate-200 rounded-xs" />
+                          </div>
+                          <div className="flex gap-0.5 items-start justify-end">
+                            <div className="w-1/2 h-0.5 bg-indigo-500/20 rounded-xs" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-500/40 shrink-0" />
+                          </div>
+                        </div>
+                        <div className="w-full h-1.5 rounded-xs bg-slate-100 border border-slate-200/50" />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-bold py-0.5">
+                      <Sun className="h-3.5 w-3.5 text-amber-500" />
+                      <span>Light</span>
+                    </div>
+                  </button>
+
+                  {/* Dark theme */}
+                  <button
+                    type="button"
+                    onClick={() => handleThemeChange("dark")}
+                    className={cn(
+                      "flex flex-col items-stretch gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer bg-slate-900 border-slate-800 text-slate-100 shadow-xs",
+                      theme === "dark"
+                        ? "ring-2 ring-primary border-primary"
+                        : "hover:bg-slate-950/50"
+                    )}
+                  >
+                    {/* Mockup Preview */}
+                    <div className="w-full aspect-[16/10] rounded-lg border border-slate-800 bg-slate-900 overflow-hidden p-1.5 flex gap-1.5 select-none shadow-inner">
+                      {/* Left Sidebar Mock */}
+                      <div className="w-1/4 h-full rounded bg-slate-800/60 flex flex-col gap-1 p-0.5">
+                        <div className="w-full h-1 rounded-xs bg-slate-700/80" />
+                        <div className="w-2/3 h-0.5 rounded-xs bg-slate-700/50" />
+                        <div className="w-3/4 h-0.5 rounded-xs bg-slate-700/50" />
+                      </div>
+                      {/* Chat Feed Mock */}
+                      <div className="flex-1 h-full rounded bg-slate-950 flex flex-col justify-between p-1 border border-slate-850">
+                        <div className="space-y-1">
+                          <div className="flex gap-0.5 items-start">
+                            <div className="w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0" />
+                            <div className="w-2/3 h-0.5 bg-slate-800 rounded-xs" />
+                          </div>
+                          <div className="flex gap-0.5 items-start justify-end">
+                            <div className="w-1/2 h-0.5 bg-indigo-500/40 rounded-xs" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
+                          </div>
+                        </div>
+                        <div className="w-full h-1.5 rounded-xs bg-slate-900 border border-slate-800/50" />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-bold py-0.5">
+                      <Moon className="h-3.5 w-3.5 text-indigo-400" />
+                      <span>Dark</span>
+                    </div>
+                  </button>
+
+                  {/* System theme */}
+                  <button
+                    type="button"
+                    onClick={() => handleThemeChange("system")}
+                    className={cn(
+                      "flex flex-col items-stretch gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer bg-slate-100/10 border-border text-foreground shadow-xs",
+                      theme === "system"
+                        ? "ring-2 ring-primary border-primary"
+                        : "hover:bg-secondary/40"
+                    )}
+                  >
+                    {/* Split Mockup Preview */}
+                    <div className="w-full aspect-[16/10] rounded-lg border border-border bg-background overflow-hidden flex select-none shadow-inner relative">
+                      {/* Light Side (Left Half) */}
+                      <div className="absolute left-0 top-0 bottom-0 w-1/2 bg-slate-50 flex p-1 pr-0.5 gap-1 border-r border-slate-200">
+                        <div className="w-1/3 h-full rounded bg-slate-200/60 flex flex-col gap-0.5 p-0.5">
+                          <div className="w-full h-0.5 bg-slate-300" />
+                          <div className="w-1/2 h-0.5 bg-slate-300/50" />
+                        </div>
+                        <div className="flex-1 h-full rounded bg-white p-0.5 border border-slate-100 flex flex-col justify-between">
+                          <div className="w-2/3 h-0.5 bg-slate-200 rounded-xs" />
+                          <div className="w-full h-1 bg-slate-100 rounded-xs" />
+                        </div>
+                      </div>
+                      {/* Dark Side (Right Half) */}
+                      <div className="absolute right-0 top-0 bottom-0 left-1/2 bg-slate-900 flex p-1 pl-0.5 gap-1">
+                        <div className="flex-1 h-full rounded bg-slate-950 p-0.5 border border-slate-850 flex flex-col justify-between">
+                          <div className="w-2/3 h-0.5 bg-slate-800 rounded-xs" />
+                          <div className="w-full h-1 bg-slate-900 rounded-xs" />
+                        </div>
+                        <div className="w-1/3 h-full rounded bg-slate-800/60 flex flex-col gap-0.5 p-0.5">
+                          <div className="w-full h-0.5 bg-slate-700" />
+                          <div className="w-1/2 h-0.5 bg-slate-700/50" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-bold py-0.5">
+                      <Monitor className="h-3.5 w-3.5 text-slate-500" />
+                      <span>System</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
             )}
 
-            {/* ─── Notifications Tab ─── */}
+            {/* NOTIFICATIONS TAB */}
             {activeTab === "notifications" && (
               <ComingSoonCard
                 icon={Bell}
-                title="Notification Preferences"
-                description="Control toast alerts, sound notifications, and desktop push notifications."
+                title="Notification Settings"
+                description="Manage alert sounds, message notifications, and platform push alerts."
               />
             )}
 
-            {/* ─── Privacy Tab ─── */}
+            {/* PRIVACY TAB */}
             {activeTab === "privacy" && (
               <ComingSoonCard
                 icon={Shield}
-                title="Privacy Settings"
-                description="Manage who can see your profile, online status, and read receipts."
+                title="Privacy & Security"
+                description="Configure reading receipts, online indicator privacy status, and block lists."
               />
             )}
 
-            {/* ─── Advanced Tab ─── */}
+            {/* ADVANCED TAB */}
             {activeTab === "advanced" && (
               <ComingSoonCard
                 icon={Cpu}
-                title="Advanced Settings"
-                description="Debug mode, data export, and developer tools for power users."
+                title="System Controls"
+                description="Access diagnostic panels, raw socket events debugger, and local settings exports."
               />
             )}
           </div>

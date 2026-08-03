@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Settings, Users, MessageSquare, Plus, Check, X } from "lucide-react";
+import { Settings, Users, MessageSquare, Plus, Check, X, UserMinus } from "lucide-react";
 import { ROUTES } from "@/routes";
 import { useSettingsStore } from "@/stores/settings-store";
 import { Card } from "@/components/ui/card";
@@ -48,7 +48,6 @@ export interface RoomInvitation {
   createdAt: number;
 }
 
-
 interface DeleteConfirmState {
   open: boolean;
   title: string;
@@ -56,10 +55,6 @@ interface DeleteConfirmState {
   roomId: string | null;
 }
 
-/**
- * Sidebar: room list with dropdown actions, create room, Settings link.
- * Online users are rendered separately (right column or Sheet).
- */
 export default function ChatSidebar({
   rooms,
   currentRoom,
@@ -190,347 +185,349 @@ export default function ChatSidebar({
   }, [leaveConfirm.roomId, onExitRoom, currentRoom, onJoinRoom]);
 
   return (
-    <div className="flex flex-col h-full bg-transparent">
-      {/* Tabs */}
-      <div className="flex border-b border-border/60 bg-secondary/35 shrink-0 select-none">
+    <div className="flex flex-col h-full bg-transparent font-sans">
+      {/* Sleek Tabs Switcher */}
+      <div className="flex border-b border-border/80 bg-secondary/10 shrink-0 select-none p-1 gap-1">
         <button
           onClick={() => setActiveTab("rooms")}
-          className={`flex-1 py-3.5 text-xs font-bold uppercase tracking-wider text-center border-b-2 transition flex items-center justify-center gap-1.5 squishy cursor-pointer ${
+          className={cn(
+            "flex-1 py-1.5 text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer",
             activeTab === "rooms"
-              ? "border-primary text-primary dark:text-pink-300 bg-primary/5"
-              : "border-transparent text-muted-foreground hover:text-primary"
-          }`}
+              ? "bg-card text-foreground shadow-xs"
+              : "text-muted-foreground hover:bg-secondary/40 hover:text-foreground"
+          )}
         >
           <MessageSquare className="h-3.5 w-3.5" />
-          Rooms
+          <span>Rooms</span>
         </button>
         <button
           onClick={() => setActiveTab("friends")}
-          className={`flex-1 py-3.5 text-xs font-bold uppercase tracking-wider text-center border-b-2 transition flex items-center justify-center gap-1.5 squishy cursor-pointer ${
+          className={cn(
+            "flex-1 py-1.5 text-[11px] font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer relative",
             activeTab === "friends"
-              ? "border-primary text-primary dark:text-pink-300 bg-primary/5"
-              : "border-transparent text-muted-foreground hover:text-primary"
-          }`}
+              ? "bg-card text-foreground shadow-xs"
+              : "text-muted-foreground hover:bg-secondary/40 hover:text-foreground"
+          )}
         >
           <Users className="h-3.5 w-3.5" />
-          Friends
+          <span>Friends</span>
           {pendingReceived.length > 0 && (
-            <span className="bg-destructive text-white text-[9px] px-1.5 py-0.5 rounded-full shrink-0 font-bold leading-none animate-pulse">
+            <span className="absolute -top-1 -right-1 bg-destructive text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
               {pendingReceived.length}
             </span>
           )}
         </button>
       </div>
 
-      <Card className="rounded-none border-0 flex flex-col flex-1 min-h-0 bg-transparent">
-        <div className="flex-1 flex flex-col min-h-0 p-4">
-          {activeTab === "rooms" ? (
-            <div className="flex flex-col flex-1 min-h-0">
-              {/* Rooms Header with Toggle Plus Button */}
-              <div className="flex items-center justify-between mb-3 shrink-0">
-                <div className="flex items-center gap-1.5 select-none">
-                  <h2 className="text-[10px] font-bold text-muted-foreground/85 uppercase tracking-wider">
-                    Rooms List
-                  </h2>
-                  <span className="bg-primary/10 text-primary dark:text-pink-300 text-[9px] px-1.5 py-0.5 rounded-full font-bold">
-                    {rooms.length}
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setShowCreateForm(!showCreateForm)}
-                  className={cn(
-                    "h-6 w-6 rounded-xl text-muted-foreground hover:text-primary hover:bg-secondary/60 transition-all duration-300 squishy cursor-pointer",
-                    showCreateForm && "rotate-45 text-primary"
-                  )}
-                  title="Create Room"
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
+      <div className="flex-1 flex flex-col min-h-0 p-3">
+        {activeTab === "rooms" ? (
+          <div className="flex flex-col flex-1 min-h-0">
+            {/* Rooms Header */}
+            <div className="flex items-center justify-between mb-2 shrink-0 px-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  Channels
+                </span>
+                <span className="bg-secondary text-muted-foreground text-[9px] px-1.5 py-0.5 rounded-md font-bold">
+                  {rooms.length}
+                </span>
               </div>
-
-              {/* Smooth Inline Create Form */}
-              {showCreateForm && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleCreate();
-                    setShowCreateForm(false);
-                  }}
-                  className="mb-3 p-2 bg-secondary/50 border border-border/70 rounded-2xl animate-fade-in"
-                >
-                  <div className="flex gap-1.5">
-                    <Input
-                      value={createName}
-                      onChange={(e) => setCreateName(e.target.value)}
-                      placeholder="New room name..."
-                      className="h-8.5 text-[11px] bg-card border-border text-foreground rounded-xl focus-visible:ring-primary/30 shadow-sm"
-                      autoFocus
-                    />
-                    <Button
-                      type="submit"
-                      size="sm"
-                      className="h-8.5 px-3 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold squishy shadow-sm text-xs shrink-0 cursor-pointer"
-                    >
-                      Add
-                    </Button>
-                  </div>
-                </form>
-              )}
-
-              <ScrollArea className="flex-1 min-h-0 pr-2">
-                {/* Room Invitations */}
-                {roomInvitations && roomInvitations.length > 0 && (
-                  <div className="mb-4 shrink-0">
-                    <h3 className="text-[10px] font-bold text-amber-500 dark:text-amber-400 uppercase tracking-wider mb-2">
-                      Room Invitations ({roomInvitations.length})
-                    </h3>
-                    <div className="space-y-1.5">
-                      {roomInvitations.map((invite) => (
-                        <div
-                          key={invite.roomId}
-                          className="flex items-center justify-between bg-card border border-border/80 p-2.5 rounded-2xl gap-2 animate-fade-in shadow-sm shadow-pink-100/5"
-                        >
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-foreground truncate font-extrabold">
-                              #{invite.roomName}
-                            </span>
-                            <span className="text-[10px] text-muted-foreground truncate">
-                              Invited by {invite.inviterUsername}
-                            </span>
-                          </div>
-                          <div className="flex gap-1.5 shrink-0">
-                            <Button
-                              size="sm"
-                              className="h-6 w-6 p-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer font-bold shrink-0 transition-colors flex items-center justify-center"
-                              onClick={() => onRespondRoomInvite(invite.roomId, true)}
-                              title="Accept"
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              className="h-6 w-6 p-0 rounded-xl bg-destructive hover:bg-destructive/90 text-white cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
-                              onClick={() => onRespondRoomInvite(invite.roomId, false)}
-                              title="Decline"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowCreateForm(!showCreateForm)}
+                className={cn(
+                  "h-5 w-5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-transform cursor-pointer",
+                  showCreateForm && "rotate-45"
                 )}
-
-                <div className="space-y-1.5 pb-2">
-                  {(() => {
-                    const sortedRooms = [...rooms].sort((a, b) => {
-                      const aGen = isGeneral(a.id);
-                      const bGen = isGeneral(b.id);
-                      if (aGen && !bGen) return -1;
-                      if (!aGen && bGen) return 1;
-                      return a.name.localeCompare(b.name);
-                    });
-
-                    return sortedRooms.map((room) => (
-                      <RoomItem
-                        key={room.id}
-                        room={room}
-                        isActive={currentRoom === room.id && !selectedUser}
-                        isGeneral={isGeneral(room.id)}
-                        isOwner={room.createdBy === currentUserId}
-                        onSelect={(id) => {
-                          onSelectUser(null);
-                          onJoinRoom(id);
-                        }}
-                        onOpenRename={openRename}
-                        onOpenDeleteConfirm={openDeleteConfirm}
-                        onOpenInvite={(r) => setInviteRoom(r)}
-                        onOpenLeaveConfirm={openLeaveConfirm}
-                        isRenaming={renameRoomId === room.id}
-                        renameValue={renameValue}
-                        onRenameValueChange={setRenameValue}
-                        onRenameSubmit={handleRenameSubmit}
-                        onRenameCancel={closeRename}
-                      />
-                    ));
-                  })()}
-                </div>
-              </ScrollArea>
-              {error && <p className="mt-2 text-xs text-red-400 shrink-0">{error}</p>}
+                title="Create Room"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </Button>
             </div>
-          ) : (
-            <div className="flex flex-col flex-1 min-h-0">
-              <ScrollArea className="flex-1 min-h-0 pr-2">
-                {/* Pending Requests Received */}
-                {pendingReceived.length > 0 && (
-                  <div className="mb-4 shrink-0">
-                    <h3 className="text-[10px] font-bold text-amber-500 dark:text-amber-400 uppercase tracking-wider mb-2">
-                      Friend Requests ({pendingReceived.length})
-                    </h3>
-                    <div className="space-y-1.5">
-                      {pendingReceived.map((req) => (
-                        <div
-                          key={req.userId}
-                          className="flex items-center justify-between bg-card p-2 rounded-2xl border border-border gap-2"
-                        >
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <Avatar className="h-7 w-7 shrink-0 border border-primary/20">
-                              <AvatarImage src={req.avatar} />
-                              <AvatarFallback className="text-[10px] font-bold">
-                                {req.username.charAt(0).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
-                            <span className="text-xs text-foreground truncate font-semibold">
-                              {req.username}
-                            </span>
-                          </div>
-                          <div className="flex gap-1 shrink-0">
-                            <Button
-                              size="sm"
-                              className="h-6 w-6 p-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer font-bold shrink-0 transition-colors flex items-center justify-center"
-                              onClick={() => onRespondFriendRequest(req.userId, "accept")}
-                              title="Accept"
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              className="h-6 w-6 p-0 rounded-xl bg-destructive/10 hover:bg-destructive/25 text-destructive cursor-pointer font-bold shrink-0 transition-colors border-0 flex items-center justify-center"
-                              onClick={() => onRespondFriendRequest(req.userId, "decline")}
-                              title="Decline"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
-                {/* My Friends List */}
-                <div className="flex flex-col">
-                  <h3 className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-wider mb-3 shrink-0">
-                    My Friends ({friends.length})
-                  </h3>
-                  {friends.length === 0 ? (
-                    <div className="text-center py-6 px-4 border border-dashed border-border/80 rounded-2xl shrink-0">
-                      <p className="text-xs text-muted-foreground italic">
-                        No friends yet.
-                      </p>
-                      <p className="text-[10px] text-muted-foreground/75 mt-1.5">
-                        Add friends from the online list on the right!
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-1.5">
-                      {friends.map((friend) => {
-                        const isOnline = friend.status === "ONLINE";
-                        const isActive = selectedUser?.userId === friend.userId;
-                        return (
-                          <div
-                            key={friend.userId}
-                            onClick={() => onSelectUser(friend)}
-                            className={`flex items-center justify-between px-3 py-2.5 rounded-2xl cursor-pointer transition border group ${
-                              isActive
-                                ? "bg-primary text-primary-foreground border-transparent font-extrabold shadow-sm shadow-primary/15"
-                                : "hover:bg-secondary/50 border-transparent text-foreground/80 hover:text-foreground"
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="relative shrink-0">
-                                <Avatar className="h-8 w-8 rounded-xl border border-border/40">
-                                  <AvatarImage src={friend.avatar} className="rounded-xl" />
-                                  <AvatarFallback className="text-[10px] font-bold rounded-xl">
-                                    {friend.username.charAt(0).toUpperCase()}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <span
-                                  className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-card ${
-                                    isOnline ? "bg-emerald-500" : "bg-muted-foreground/40"
-                                  }`}
-                                />
-                              </div>
-                              <div className="flex flex-col min-w-0">
-                                <span className="text-xs font-semibold truncate">
-                                  {friend.username}
-                                </span>
-                                {friend.bio && (
-                                  <span className={isActive ? "text-[10px] text-primary-foreground/70 truncate max-w-[130px]" : "text-[10px] text-muted-foreground/85 truncate max-w-[130px]"}>
-                                    {friend.bio}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              className={cn(
-                                "h-6 w-6 opacity-0 group-hover:opacity-100 rounded-full transition p-0 shrink-0 cursor-pointer",
-                                isActive
-                                  ? "text-white hover:bg-white/20"
-                                  : "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                              )}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onRemoveFriend(friend.userId);
-                              }}
-                              title="Unfriend"
-                            >
-                              <span className="text-sm font-bold">×</span>
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+            {/* Smooth inline room creation */}
+            {showCreateForm && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleCreate();
+                  setShowCreateForm(false);
+                }}
+                className="mb-3 p-2 bg-secondary/35 border border-border/80 rounded-xl animate-fade-in"
+              >
+                <div className="flex gap-1.5">
+                  <Input
+                    value={createName}
+                    onChange={(e) => setCreateName(e.target.value)}
+                    placeholder="New channel name..."
+                    className="h-8 text-[11px] bg-card border-border text-foreground rounded-lg focus-visible:ring-primary/20 shadow-xs"
+                    autoFocus
+                  />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    className="h-8 px-2.5 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold shadow-xs text-xs shrink-0 cursor-pointer"
+                  >
+                    Add
+                  </Button>
                 </div>
+              </form>
+            )}
 
-                {/* Pending Requests Sent */}
-                {pendingSent.length > 0 && (
-                  <div className="mt-6 shrink-0">
-                    <h3 className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-wider mb-2">
-                      Sent Requests ({pendingSent.length})
-                    </h3>
-                    <div className="space-y-1.5">
-                      {pendingSent.map((req) => (
-                        <div
-                          key={req.userId}
-                          className="flex items-center justify-between bg-secondary/30 p-2 rounded-2xl border border-border/50 gap-2"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Avatar className="h-6 w-6 shrink-0 border border-border/40 opacity-60">
-                              <AvatarImage src={req.avatar} />
-                              <AvatarFallback className="text-[10px] font-bold">
-                                {req.username.charAt(0).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
-                            <span className="text-xs text-muted-foreground truncate font-medium italic">
-                              {req.username}
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-muted-foreground/75 italic shrink-0 pr-1 select-none">
-                            Pending
+            <ScrollArea className="flex-1 min-h-0 pr-1">
+              {/* Room invitations */}
+              {roomInvitations && roomInvitations.length > 0 && (
+                <div className="mb-4 shrink-0 px-1">
+                  <h3 className="text-[9px] font-bold text-amber-500 uppercase tracking-wider mb-2">
+                    Room Invites ({roomInvitations.length})
+                  </h3>
+                  <div className="space-y-1.5">
+                    {roomInvitations.map((invite) => (
+                      <div
+                        key={invite.roomId}
+                        className="flex items-center justify-between bg-card border border-border/80 p-2 rounded-xl gap-2 shadow-xs"
+                      >
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <span className="text-xs text-foreground truncate font-bold">
+                            #{invite.roomName}
+                          </span>
+                          <span className="text-[9px] text-muted-foreground truncate">
+                            From {invite.inviterUsername}
                           </span>
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex gap-1 shrink-0">
+                          <Button
+                            size="sm"
+                            className="h-5 w-5 p-0 rounded-md bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer flex items-center justify-center border-0"
+                            onClick={() => onRespondRoomInvite(invite.roomId, true)}
+                            title="Accept"
+                          >
+                            <Check className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="h-5 w-5 p-0 rounded-md bg-destructive hover:bg-destructive/90 text-white cursor-pointer flex items-center justify-center border-0"
+                            onClick={() => onRespondRoomInvite(invite.roomId, false)}
+                            title="Decline"
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-0.5 pb-2">
+                {(() => {
+                  const sortedRooms = [...rooms].sort((a, b) => {
+                    const aGen = isGeneral(a.id);
+                    const bGen = isGeneral(b.id);
+                    if (aGen && !bGen) return -1;
+                    if (!aGen && bGen) return 1;
+                    return a.name.localeCompare(b.name);
+                  });
+
+                  return sortedRooms.map((room) => (
+                    <RoomItem
+                      key={room.id}
+                      room={room}
+                      isActive={currentRoom === room.id && !selectedUser}
+                      isGeneral={isGeneral(room.id)}
+                      isOwner={room.createdBy === currentUserId}
+                      onSelect={(id) => {
+                        onSelectUser(null);
+                        onJoinRoom(id);
+                      }}
+                      onOpenRename={openRename}
+                      onOpenDeleteConfirm={openDeleteConfirm}
+                      onOpenInvite={(r) => setInviteRoom(r)}
+                      onOpenLeaveConfirm={openLeaveConfirm}
+                      isRenaming={renameRoomId === room.id}
+                      renameValue={renameValue}
+                      onRenameValueChange={setRenameValue}
+                      onRenameSubmit={handleRenameSubmit}
+                      onRenameCancel={closeRename}
+                    />
+                  ));
+                })()}
+              </div>
+            </ScrollArea>
+            {error && <p className="mt-1 text-[10px] text-red-500 shrink-0 px-1">{error}</p>}
+          </div>
+        ) : (
+          <div className="flex flex-col flex-1 min-h-0">
+            <ScrollArea className="flex-1 min-h-0 pr-1">
+              {/* Pending Received Requests */}
+              {pendingReceived.length > 0 && (
+                <div className="mb-4 shrink-0 px-1">
+                  <h3 className="text-[9px] font-bold text-amber-500 uppercase tracking-wider mb-2">
+                    Friend Invites ({pendingReceived.length})
+                  </h3>
+                  <div className="space-y-1.5">
+                    {pendingReceived.map((req) => (
+                      <div
+                        key={req.userId}
+                        className="flex items-center justify-between bg-card p-2 rounded-xl border border-border gap-2"
+                      >
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <Avatar className="h-6 w-6 shrink-0 border border-border">
+                            <AvatarImage src={req.avatar} />
+                            <AvatarFallback className="text-[9px] font-bold">
+                              {req.username.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="text-xs text-foreground truncate font-semibold">
+                            {req.username}
+                          </span>
+                        </div>
+                        <div className="flex gap-1 shrink-0">
+                          <Button
+                            size="sm"
+                            className="h-5 w-5 p-0 rounded-md bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer flex items-center justify-center border-0"
+                            onClick={() => onRespondFriendRequest(req.userId, "accept")}
+                            title="Accept"
+                          >
+                            <Check className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="h-5 w-5 p-0 rounded-md bg-destructive/10 hover:bg-destructive/20 text-destructive cursor-pointer flex items-center justify-center border-0"
+                            onClick={() => onRespondFriendRequest(req.userId, "decline")}
+                            title="Decline"
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* My Friends List */}
+              <div className="flex flex-col">
+                <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2 px-1">
+                  Direct Messages ({friends.length})
+                </h3>
+                
+                {friends.length === 0 ? (
+                  <div className="text-center py-6 px-3 border border-dashed border-border rounded-xl mx-1 bg-secondary/15">
+                    <p className="text-[10px] text-muted-foreground italic">
+                      No friends yet.
+                    </p>
+                    <p className="text-[9px] text-muted-foreground/60 mt-1">
+                      Add friends from the online list panel!
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-0.5">
+                    {friends.map((friend) => {
+                      const isOnline = friend.status === "ONLINE";
+                      const isActive = selectedUser?.userId === friend.userId;
+                      return (
+                        <div
+                          key={friend.userId}
+                          onClick={() => onSelectUser(friend)}
+                          className={cn(
+                            "flex items-center justify-between px-2.5 py-2 rounded-xl cursor-pointer transition-all border group",
+                            isActive
+                              ? "bg-primary text-primary-foreground border-transparent font-bold"
+                              : "hover:bg-secondary/40 border-transparent text-foreground/80 hover:text-foreground"
+                          )}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="relative shrink-0">
+                              <Avatar className="h-7 w-7 border border-border/40">
+                                <AvatarImage src={friend.avatar} />
+                                <AvatarFallback className="text-[9px] font-bold">
+                                  {friend.username.charAt(0).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <span
+                                className={cn(
+                                  "absolute bottom-0 right-0 w-2 h-2 rounded-full border border-card",
+                                  isOnline ? "bg-emerald-500" : "bg-muted-foreground/30"
+                                )}
+                              />
+                            </div>
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-xs truncate">{friend.username}</span>
+                              {friend.bio && (
+                                <span className={cn("text-[9px] truncate max-w-[120px]", isActive ? "text-primary-foreground/75" : "text-muted-foreground")}>
+                                  {friend.bio}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            className={cn(
+                              "h-5 w-5 opacity-0 group-hover:opacity-100 rounded-md transition-all p-0 shrink-0 cursor-pointer",
+                              isActive
+                                ? "text-white/80 hover:text-white hover:bg-white/10"
+                                : "text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10"
+                            )}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRemoveFriend(friend.userId);
+                            }}
+                            title="Unfriend"
+                          >
+                            <UserMinus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
-              </ScrollArea>
-            </div>
-          )}
-        </div>
-      </Card>
+              </div>
 
-      <div className="p-3 border-t border-border/60 bg-secondary/35 shrink-0 flex items-center justify-between gap-2.5 select-none">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <Avatar className="h-8.5 w-8.5 rounded-xl border border-primary/20 shrink-0">
-            <AvatarImage src={myAvatar} alt="" className="rounded-xl" />
-            <AvatarFallback className="text-[10px] font-bold rounded-xl">
+              {/* Pending Sent Requests */}
+              {pendingSent.length > 0 && (
+                <div className="mt-4 shrink-0 px-1">
+                  <h3 className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                    Sent Invites ({pendingSent.length})
+                  </h3>
+                  <div className="space-y-1">
+                    {pendingSent.map((req) => (
+                      <div
+                        key={req.userId}
+                        className="flex items-center justify-between bg-secondary/10 p-1.5 rounded-lg border border-border/60 gap-2 opacity-75"
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <Avatar className="h-5 w-5 shrink-0 border border-border opacity-70">
+                            <AvatarImage src={req.avatar} />
+                            <AvatarFallback className="text-[8px] font-bold">
+                              {req.username.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="text-[11px] text-muted-foreground truncate italic">
+                            {req.username}
+                          </span>
+                        </div>
+                        <span className="text-[8px] text-muted-foreground/60 italic pr-1 select-none">
+                          Pending
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </ScrollArea>
+          </div>
+        )}
+      </div>
+
+      {/* User profile footer */}
+      <div className="p-3 border-t border-border/80 bg-secondary/15 shrink-0 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <Avatar className="h-8 w-8 border border-border shrink-0">
+            <AvatarImage src={myAvatar} alt="" />
+            <AvatarFallback className="text-[9px] font-bold">
               {(myUsername || "?").charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -539,16 +536,16 @@ export default function ChatSidebar({
               {myUsername || "Guest"}
             </span>
             <span className="text-[9px] text-muted-foreground truncate">
-              {myBio || "Status: Online 🌸"}
+              {myBio || "Active"}
             </span>
           </div>
         </div>
         <Link
           to={ROUTES.SETTINGS}
-          className="flex items-center justify-center h-8.5 w-8.5 rounded-xl hover:bg-secondary/70 border border-transparent hover:border-border/30 text-muted-foreground hover:text-primary transition-all duration-300 squishy shrink-0"
+          className="flex items-center justify-center h-7 w-7 rounded-lg hover:bg-secondary border border-transparent hover:border-border/30 text-muted-foreground hover:text-primary transition-all shrink-0"
           title="Settings"
         >
-          <Settings className="h-4.5 w-4.5" />
+          <Settings className="h-4 w-4" />
         </Link>
       </div>
 
@@ -574,7 +571,6 @@ export default function ChatSidebar({
         destructive
       />
 
-      {/* Invite dialog — rendered outside scrollable area so it covers full screen */}
       {inviteRoom && (
         <InviteDialog
           room={inviteRoom}

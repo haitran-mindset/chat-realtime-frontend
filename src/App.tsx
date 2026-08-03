@@ -24,6 +24,22 @@ export default function App() {
   const resetProfile = useSettingsStore((s) => s.reset);
 
   useEffect(() => {
+    // Theme initialization
+    const savedTheme = localStorage.getItem("theme") || "light";
+    const root = window.document.documentElement;
+    if (savedTheme === "dark") {
+      root.classList.add("dark");
+    } else if (savedTheme === "light") {
+      root.classList.remove("dark");
+    } else {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mediaQuery.matches) {
+        root.classList.add("dark");
+      } else {
+        root.classList.remove("dark");
+      }
+    }
+
     // 1. Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       const user = session?.user ?? null;
@@ -87,8 +103,8 @@ export default function App() {
 
   if (isAuthLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-tr from-pink-100 via-purple-50 to-sky-100 dark:from-slate-950 dark:via-purple-950/20 dark:to-indigo-950/30 flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-pink-400/30 border-t-pink-500 rounded-full animate-spin" />
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
       </div>
     );
   }

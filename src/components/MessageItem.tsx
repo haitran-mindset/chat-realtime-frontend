@@ -14,54 +14,65 @@ function formatTime(ts: number | undefined | null): string {
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-/**
- * Single message row: Avatar, username, message, timestamp. Discord/Slack style.
- */
 export function MessageItem({ message, isOwn }: MessageItemProps) {
+  // System notification styling
   if (message.type === "system") {
     const sys = message as SystemMessage;
     return (
-      <div className="flex justify-center py-1 select-none">
-        <span className="text-[10px] sm:text-xs font-bold text-primary bg-primary/10 px-3.5 py-1 rounded-full border border-primary/20">
-          {sys.message}
+      <div className="flex justify-center py-2 select-none animate-fade-in">
+        <span className="text-[10px] font-bold text-muted-foreground bg-secondary/30 px-3 py-1 rounded-md border border-border/80">
+          {sys.message.replace(/[🌸🐾✨]/g, "")}
         </span>
       </div>
     );
   }
 
   const msg = message as DisplayMessage & { userId?: string; username?: string; avatar?: string; message: string; timestamp?: number; roomId?: string; type?: string };
+  
   return (
     <div
       className={cn(
-        "flex gap-3 py-2 px-2.5 rounded-2xl hover:bg-secondary/40 transition duration-300",
-        isOwn && "flex-row-reverse"
+        "flex gap-3 py-1.5 px-2 rounded-xl transition-all duration-200 select-text animate-fade-in group",
+        isOwn ? "flex-row-reverse" : "flex-row"
       )}
     >
-      <Avatar className="h-10 w-10 shrink-0 border border-border transition-transform duration-300 hover:scale-110 hover:rotate-3 cursor-pointer shadow-sm">
+      {/* Avatar */}
+      <Avatar className="h-8.5 w-8.5 shrink-0 border border-border shadow-xs hover:scale-[1.03] transition-transform cursor-pointer">
         <AvatarImage src={msg.avatar} alt="" />
-        <AvatarFallback className="text-sm font-bold">
+        <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold">
           {(msg.username || "?").charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
+
+      {/* Message Info Panel */}
       <div
         className={cn(
-          "flex flex-col min-w-0 max-w-[80%] sm:max-w-[75%]",
+          "flex flex-col min-w-0 max-w-[80%] sm:max-w-[70%]",
           isOwn ? "items-end" : "items-start"
         )}
       >
-        <div className="flex items-baseline gap-2 flex-wrap gap-y-0.5">
-          <span className="text-xs sm:text-sm font-bold text-foreground/90 truncate max-w-full">{msg.username}</span>
+        {/* Sender details and time */}
+        <div className="flex items-center gap-1.5 flex-wrap pb-0.5">
+          <span className="text-[11px] font-bold text-foreground/80 truncate max-w-full">
+            {msg.username}
+          </span>
           {msg.type === "private" && (
-            <span className="text-[9px] sm:text-[10px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded-full select-none">(private)</span>
+            <span className="text-[8px] font-bold text-amber-500 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.2 rounded-md select-none uppercase tracking-wider">
+              Private
+            </span>
           )}
-          <span className="text-[10px] text-muted-foreground/80 font-medium select-none">{formatTime(msg.timestamp)}</span>
+          <span className="text-[9px] text-muted-foreground/60 select-none">
+            {formatTime(msg.timestamp)}
+          </span>
         </div>
+
+        {/* Bubble */}
         <div
           className={cn(
-            "mt-1 px-4 py-2.5 text-xs sm:text-sm break-words max-w-full shadow-sm leading-relaxed",
+            "px-3.5 py-2 text-xs sm:text-sm break-words max-w-full leading-relaxed shadow-xs",
             isOwn
-              ? "bg-primary text-white rounded-[1.25rem] rounded-tr-[0.25rem] shadow-sm shadow-primary/15"
-              : "bg-secondary text-foreground rounded-[1.25rem] rounded-tl-[0.25rem] border border-border/50"
+              ? "bg-primary text-primary-foreground rounded-2xl rounded-tr-xs"
+              : "bg-secondary text-foreground rounded-2xl rounded-tl-xs border border-border/80"
           )}
         >
           {msg.message}
@@ -70,4 +81,3 @@ export function MessageItem({ message, isOwn }: MessageItemProps) {
     </div>
   );
 }
-

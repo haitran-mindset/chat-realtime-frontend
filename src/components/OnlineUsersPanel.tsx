@@ -19,9 +19,6 @@ interface OnlineUsersPanelProps {
   onRespondFriendRequest: (targetUserId: string, action: "accept" | "decline") => void;
 }
 
-/**
- * Online users list: avatars and names. Reused in right sidebar (desktop) and Sheet (mobile/tablet).
- */
 export function OnlineUsersPanel({
   onlineUsers,
   currentUserId,
@@ -35,11 +32,11 @@ export function OnlineUsersPanel({
   onRespondFriendRequest,
 }: OnlineUsersPanelProps) {
   return (
-    <div className={cn("flex flex-col h-full bg-transparent select-none", className)}>
-      <h2 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider px-4 py-4 border-b border-border/60 bg-secondary/35 shrink-0 select-none font-heading">
+    <div className={cn("flex flex-col h-full bg-transparent select-none font-sans", className)}>
+      <h2 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-4 py-4 border-b border-border/80 bg-secondary/10 shrink-0 select-none">
         Online ({onlineUsers.length})
       </h2>
-      <ScrollArea className="flex-1 pr-2">
+      <ScrollArea className="flex-1 pr-1">
         <ul className="space-y-0.5 p-2 pb-4">
           {onlineUsers.map((user) => {
             const isFriend = friends.some((f) => f.userId === user.userId);
@@ -61,34 +58,34 @@ export function OnlineUsersPanel({
                   onSelectUser(user)
                 }
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition border",
+                  "flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all border",
                   user.userId === currentUserId
-                    ? "bg-secondary/40 text-muted-foreground border-transparent cursor-default select-none"
+                    ? "bg-secondary/20 text-muted-foreground border-transparent cursor-default select-none"
                     : selectedUser?.userId === user.userId
-                      ? "bg-primary text-primary-foreground border-transparent font-bold shadow-md shadow-primary/15"
-                      : "text-foreground/80 hover:text-foreground hover:bg-secondary/50 border-transparent cursor-pointer"
+                      ? "bg-primary text-primary-foreground border-transparent font-bold"
+                      : "text-foreground/80 hover:text-foreground hover:bg-secondary/40 border-transparent cursor-pointer"
                 )}
               >
                 <div className="relative shrink-0">
-                  <Avatar className="h-8 w-8 border border-border/40">
+                  <Avatar className="h-7.5 w-7.5 border border-border/40">
                     <AvatarImage src={user.avatar} alt="" />
-                    <AvatarFallback className="text-xs font-bold">
+                    <AvatarFallback className="text-[10px] font-bold">
                       {user.username?.charAt(0)?.toUpperCase() ?? "?"}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-card bg-emerald-500" />
+                  <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full border border-card bg-emerald-500" />
                 </div>
                 
-                <span className="truncate font-semibold text-xs sm:text-sm">
+                <span className="truncate text-xs font-semibold flex-1">
                   {user.username}
                   {user.userId === currentUserId && " (you)"}
                 </span>
 
                 {user.userId !== currentUserId && (
-                  <>
+                  <div className="shrink-0 flex items-center">
                     {isFriend && (
                       <span className={cn(
-                        "text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none border",
+                        "text-[9px] px-2 py-0.5 rounded-md font-semibold flex items-center gap-1 border select-none",
                         isActive
                           ? "bg-white/20 text-white border-white/30"
                           : "bg-primary/10 text-primary border-primary/20"
@@ -100,7 +97,7 @@ export function OnlineUsersPanel({
 
                     {isPendingSent && (
                       <span className={cn(
-                        "text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shrink-0 ml-auto select-none animate-pulse border",
+                        "text-[9px] px-2 py-0.5 rounded-md font-semibold flex items-center gap-1 border select-none animate-pulse",
                         isActive
                           ? "bg-white/20 text-white border-white/30"
                           : "bg-amber-500/10 text-amber-500 border-amber-500/20"
@@ -113,7 +110,7 @@ export function OnlineUsersPanel({
                     {isPendingReceived && (
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-[10px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl cursor-pointer"
+                        className="h-5 px-2 text-[9px] bg-emerald-500 hover:bg-emerald-600 text-white rounded-md cursor-pointer border-0"
                         onClick={(e) => {
                           e.stopPropagation();
                           onRespondFriendRequest(user.userId, "accept");
@@ -128,9 +125,9 @@ export function OnlineUsersPanel({
                         size="sm"
                         variant="ghost"
                         className={cn(
-                          "h-6 px-2 text-[10px] rounded-xl shrink-0 ml-auto flex items-center gap-1 squishy cursor-pointer border",
+                          "h-5.5 px-2 text-[9px] rounded-md shrink-0 flex items-center gap-1 cursor-pointer border transition-colors",
                           isActive
-                            ? "text-white border-white/40 hover:bg-white/20"
+                            ? "text-white border-white/40 hover:bg-white/10"
                             : "text-primary border-primary/30 hover:text-white hover:bg-primary"
                         )}
                         onClick={(e) => {
@@ -142,7 +139,7 @@ export function OnlineUsersPanel({
                         Add
                       </Button>
                     )}
-                  </>
+                  </div>
                 )}
               </li>
             );
@@ -151,5 +148,4 @@ export function OnlineUsersPanel({
       </ScrollArea>
     </div>
   );
-
 }

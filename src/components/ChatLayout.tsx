@@ -12,11 +12,11 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import type { TypedSocket } from "@/context/SocketContext";
+import logoImg from "@/assets/logo.jpg";
 import type { DisplayMessage } from "@/types/message";
 import type { RoomListItem } from "@/types/room";
 import type { OnlineUser } from "@/types/user";
 import type { Friend } from "@/hooks";
-
 
 interface TypingUser {
   userId: string;
@@ -64,13 +64,6 @@ interface RoomInvitation {
   createdAt: number;
 }
 
-
-/**
- * Responsive chat layout:
- * - Mobile: Chat only; sidebar and users in Sheets (hamburger / users icon).
- * - Tablet (md): Sidebar | Chat; users in Sheet.
- * - Desktop (lg+): Sidebar | Chat | Users.
- */
 export function ChatLayout({
   headerTitle,
   headerExtra,
@@ -156,49 +149,56 @@ export function ChatLayout({
     />
   );
 
-
   return (
-    <div className="h-screen flex flex-col bg-background text-foreground">
-      <header className="shrink-0 h-14 border-b border-border/60 flex items-center justify-between px-3 sm:px-4 bg-card/90 backdrop-blur-md gap-2 shadow-sm">
+    <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden font-sans">
+      {/* Premium Header */}
+      <header className="shrink-0 h-14 border-b border-border/80 flex items-center justify-between px-4 bg-card/40 backdrop-blur-md gap-2 shadow-xs">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="ghost"
             size="icon"
-            className="shrink-0 md:hidden h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-secondary/70 rounded-xl squishy cursor-pointer"
+            className="shrink-0 md:hidden h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary/60 rounded-lg cursor-pointer"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-4.5 w-4.5" />
           </Button>
-          <h1 className="text-base sm:text-lg font-bold text-primary tracking-tight truncate font-heading select-none">
-            {headerTitle}
-          </h1>
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-md overflow-hidden border border-border shrink-0 shadow-xs">
+              <img src={logoImg} alt="" className="w-full h-full object-cover" />
+            </div>
+            <h1 className="text-sm font-bold tracking-tight text-foreground select-none">
+              {headerTitle.replace(/[🌸🐾✨]/g, "").trim()}
+            </h1>
+          </div>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        
+        <div className="flex items-center gap-2 shrink-0">
           <Button
             variant="ghost"
             size="icon"
-            className="shrink-0 lg:hidden h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-secondary/70 rounded-xl squishy cursor-pointer"
+            className="shrink-0 lg:hidden h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary/60 rounded-lg cursor-pointer"
             onClick={() => setUsersOpen(true)}
             aria-label="Online users"
           >
-            <Users className="h-5 w-5" />
+            <Users className="h-4.5 w-4.5" />
           </Button>
           {headerExtra}
         </div>
       </header>
 
-      <div className="flex flex-1 min-h-0 p-3 sm:p-4 gap-3 sm:gap-4 overflow-hidden">
-        {/* Left sidebar: visible md+, drawer on mobile */}
-        <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-lg shadow-border/20 border border-border/60 bg-card/90 backdrop-blur-md">
+      {/* Main Layout Area */}
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+        {/* Left sidebar: visible md+ */}
+        <aside className="hidden md:flex md:w-60 lg:w-64 shrink-0 flex-col border-r border-border/85 bg-card/30">
           {sidebarContent}
         </aside>
 
         {/* Mobile: Sidebar Sheet */}
         <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-          <SheetContent side="left" showClose={true} className="p-0 flex flex-col w-[85%] max-w-sm border-r border-border bg-card text-foreground rounded-r-3xl">
-            <SheetHeader className="p-4 border-b border-border/60">
-              <SheetTitle className="text-foreground font-bold">Rooms 🌸</SheetTitle>
+          <SheetContent side="left" showClose={true} className="p-0 flex flex-col w-[85%] max-w-[320px] border-r border-border bg-card text-foreground">
+            <SheetHeader className="p-4 border-b border-border/80">
+              <SheetTitle className="text-foreground text-xs font-bold uppercase tracking-wider">Chat Spaces</SheetTitle>
             </SheetHeader>
             <SheetBody className="flex-1 overflow-hidden p-0 bg-transparent">
               {sidebarContent}
@@ -206,8 +206,8 @@ export function ChatLayout({
           </SheetContent>
         </Sheet>
 
-        {/* Main chat */}
-        <main className="flex-1 flex flex-col min-w-0 min-h-0 rounded-3xl overflow-hidden shadow-lg shadow-border/20 border border-border/60 bg-card/90 backdrop-blur-md">
+        {/* Main chat window */}
+        <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-background">
           <ChatWindow
             messages={messages}
             currentUserId={currentUserId}
@@ -222,16 +222,16 @@ export function ChatLayout({
           />
         </main>
 
-        {/* Right sidebar (users): visible lg+ */}
-        <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col rounded-3xl overflow-hidden shadow-lg shadow-border/20 border border-border/60 bg-card/90 backdrop-blur-md">
+        {/* Right sidebar: visible lg+ */}
+        <aside className="hidden lg:flex lg:w-60 xl:w-64 shrink-0 flex-col border-l border-border/85 bg-card/30">
           {usersContent}
         </aside>
 
         {/* Mobile/Tablet: Users Sheet */}
         <Sheet open={usersOpen} onOpenChange={setUsersOpen}>
-          <SheetContent side="right" showClose={true} className="p-0 flex flex-col w-[85%] max-w-sm border-l border-border bg-card text-foreground rounded-l-3xl">
-            <SheetHeader className="p-4 border-b border-border/60">
-              <SheetTitle className="text-foreground font-bold">Online Users ✨</SheetTitle>
+          <SheetContent side="right" showClose={true} className="p-0 flex flex-col w-[85%] max-w-[320px] border-l border-border bg-card text-foreground">
+            <SheetHeader className="p-4 border-b border-border/80">
+              <SheetTitle className="text-foreground text-xs font-bold uppercase tracking-wider">Active Users</SheetTitle>
             </SheetHeader>
             <SheetBody className="flex-1 overflow-hidden p-0 bg-transparent">
               {usersContent}
@@ -241,5 +241,4 @@ export function ChatLayout({
       </div>
     </div>
   );
-
 }

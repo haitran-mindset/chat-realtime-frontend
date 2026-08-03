@@ -2,7 +2,6 @@ import React, { useState, useRef, useCallback, FormEvent, ChangeEvent } from "re
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 
-
 interface MessageInputProps {
   onSendMessage: (text: string, options?: { roomId?: string; targetUserId?: string }) => void;
   onTyping?: (isTyping: boolean, roomId: string | undefined) => void;
@@ -10,9 +9,6 @@ interface MessageInputProps {
   roomId: string;
 }
 
-/**
- * Message input with send button. Triggers onTyping (debounced).
- */
 export default function MessageInput({
   onSendMessage,
   onTyping,
@@ -53,28 +49,27 @@ export default function MessageInput({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex-shrink-0 p-3 sm:p-4 border-t border-border bg-secondary/35"
+      className="flex-shrink-0 p-3 border-t border-border/80 bg-secondary/10"
     >
-      <div className="relative flex items-center bg-card border border-border rounded-full shadow-sm pr-1.5 focus-within:ring-3 focus-within:ring-primary/25 focus-within:border-primary transition-all duration-300">
+      <div className="relative flex items-center bg-card border border-border rounded-xl shadow-xs pr-1.5 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/80 transition-all duration-300">
         <input
           type="text"
           value={value}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder="Write something sweet... 🌸"
+          placeholder="Type a message..."
           disabled={disabled}
-          className="flex-1 min-w-0 h-10 sm:h-11 px-4 text-xs sm:text-sm bg-transparent text-foreground placeholder:text-muted-foreground/60 border-none outline-none focus:ring-0 focus:outline-none"
+          className="flex-1 min-w-0 h-9.5 px-3.5 text-xs sm:text-sm bg-transparent text-foreground placeholder:text-muted-foreground/50 border-none outline-none focus:ring-0 focus:outline-none"
         />
         <Button
           type="submit"
           disabled={disabled || !value.trim()}
           size="icon"
-          className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 bg-primary hover:bg-primary/95 text-white rounded-full squishy shadow-md font-bold flex items-center justify-center cursor-pointer disabled:opacity-50"
+          className="h-7.5 w-7.5 shrink-0 bg-primary hover:opacity-95 text-primary-foreground rounded-lg shadow-xs flex items-center justify-center cursor-pointer disabled:opacity-40"
         >
-          <Send className="h-4 w-4" />
+          <Send className="h-3.5 w-3.5" />
         </Button>
       </div>
     </form>
-
   );
 }

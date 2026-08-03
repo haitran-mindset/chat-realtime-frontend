@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, CheckCircle } from "lucide-react";
+import logoImg from "@/assets/logo.jpg";
 
 export default function LoginScreen() {
   const [isLogin, setIsLogin] = useState(true);
@@ -25,7 +26,6 @@ export default function LoginScreen() {
     setIsLoading(true);
     try {
       if (isLogin) {
-        // Sign In
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password: password,
@@ -34,7 +34,6 @@ export default function LoginScreen() {
         if (error) throw error;
         toast.success("Successfully logged in!");
       } else {
-        // Sign Up
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password: password,
@@ -42,7 +41,6 @@ export default function LoginScreen() {
 
         if (error) throw error;
 
-        // If email confirmation is enabled in Supabase, user needs to verify email first
         if (data.session) {
           toast.success("Registration successful and logged in!");
         } else {
@@ -59,68 +57,72 @@ export default function LoginScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative gradient glowing circles */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-pink-400/15 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-300/15 rounded-full blur-3xl" />
+    <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Decorative premium dark glows */}
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
 
-      <Card className="w-full max-w-md border-border/80 bg-card/90 backdrop-blur-xl shadow-2xl shadow-pink-100/15 dark:shadow-none rounded-[2rem] relative z-10 p-3">
-        <CardHeader className="text-center pb-4">
-          <CardTitle className="text-3xl font-extrabold bg-linear-to-r from-pink-500 via-purple-400 to-rose-500 bg-clip-text text-transparent tracking-tight font-heading">
-            WeHeyChat 🌸
+      <Card className="w-full max-w-[440px] border border-border bg-card/60 backdrop-blur-xl shadow-xl rounded-2xl relative z-10 p-2">
+        <CardHeader className="text-center pt-8 pb-6 border-b-0">
+          <div className="mx-auto w-12 h-12 rounded-xl overflow-hidden mb-4 border border-border shadow-xs">
+            <img src={logoImg} alt="WeHeyChat Logo" className="w-full h-full object-cover" />
+          </div>
+          <CardTitle className="text-2xl font-extrabold tracking-tight font-heading">
+            WeHeyChat
           </CardTitle>
-          <CardDescription className="text-muted-foreground font-semibold mt-2">
+          <CardDescription className="text-muted-foreground text-xs mt-1.5 font-medium">
             {isLogin
-              ? "Connect and chat with rooms and friends ✨"
-              : "Join our cute chat community 🐾"}
+              ? "Sign in to access your secure chat portal"
+              : "Create an account to join the communication hub"}
           </CardDescription>
         </CardHeader>
-        <CardContent className="px-5">
+        
+        <CardContent className="px-6 pb-8">
           {signUpSuccess ? (
             <div className="text-center py-6 space-y-4">
-              <div className="w-16 h-16 bg-pink-500/10 text-pink-500 rounded-full flex items-center justify-center mx-auto border border-pink-500/20 text-2xl font-bold">
-                ✓
+              <div className="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20">
+                <CheckCircle className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-foreground">Check your email</h3>
-              <p className="text-sm text-muted-foreground max-w-xs mx-auto leading-relaxed">
-                We've sent a verification link to <span className="font-bold text-pink-500">{email}</span>. Please confirm to log in.
+              <h3 className="text-lg font-bold text-foreground">Verify your email</h3>
+              <p className="text-xs text-muted-foreground max-w-[280px] mx-auto leading-relaxed">
+                We've sent a verification link to <span className="font-semibold text-primary">{email}</span>. Please click the link to confirm.
               </p>
               <Button
                 variant="outline"
-                className="mt-4 border-pink-200 text-pink-500 hover:bg-pink-50/50 rounded-2xl cursor-pointer squishy"
+                className="mt-4 border-border text-foreground hover:bg-secondary rounded-xl cursor-pointer w-full"
                 onClick={() => {
                   setSignUpSuccess(false);
                   setIsLogin(true);
                   setPassword("");
                 }}
               >
-                Back to Login
+                Return to login
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Tab Selector */}
-              <div className="grid grid-cols-2 bg-secondary p-1 rounded-2xl border border-border/40 select-none">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Custom Segmented Tab Control */}
+              <div className="flex bg-secondary p-1 rounded-xl border border-border/40 select-none">
                 <button
                   type="button"
                   onClick={() => setIsLogin(true)}
                   className={cn(
-                    "py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition squishy cursor-pointer",
+                    "flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer",
                     isLogin
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "text-muted-foreground hover:text-primary"
+                      ? "bg-card text-foreground shadow-sm font-bold"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  Login
+                  Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsLogin(false)}
                   className={cn(
-                    "py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition squishy cursor-pointer",
+                    "flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer",
                     !isLogin
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "text-muted-foreground hover:text-primary"
+                      ? "bg-card text-foreground shadow-sm font-bold"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   Register
@@ -129,34 +131,38 @@ export default function LoginScreen() {
 
               {/* Email Input */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-wider">Email Address</label>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="rounded-2xl"
-                  required
-                  autoFocus
-                />
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Email Address</label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="pl-10 rounded-xl"
+                    required
+                    autoFocus
+                  />
+                </div>
               </div>
 
               {/* Password Input */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-muted-foreground/80 uppercase tracking-wider">Password</label>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Password</label>
                 <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
                   <Input
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="pr-11 rounded-2xl"
+                    className="pl-10 pr-11 rounded-xl"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-pink-500 dark:hover:text-pink-300 transition-colors cursor-pointer focus:outline-none flex items-center justify-center h-8 w-8 rounded-full"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 hover:text-foreground transition-colors cursor-pointer focus:outline-none flex items-center justify-center h-8 w-8 rounded-lg"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
@@ -172,17 +178,17 @@ export default function LoginScreen() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-primary hover:bg-primary/95 text-white font-bold h-11 transition rounded-2xl squishy shadow-md shadow-primary/20 cursor-pointer"
+                className="w-full premium-btn-gradient hover:opacity-95 text-white font-bold h-11 transition rounded-xl shadow-md cursor-pointer mt-2"
               >
                 {isLoading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    {isLogin ? "Signing in..." : "Registering..."}
+                  <span className="flex items-center justify-center gap-2 text-xs">
+                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Processing...
                   </span>
                 ) : isLogin ? (
-                  "Sign In 🌸"
+                  "Sign In"
                 ) : (
-                  "Create Account ✨"
+                  "Create Account"
                 )}
               </Button>
             </form>

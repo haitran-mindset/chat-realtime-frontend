@@ -51,14 +51,14 @@ export function ConfirmDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="rounded-2xl squishy cursor-pointer"
+            className="rounded-xl cursor-pointer"
           >
             {cancelText}
           </Button>
           <Button
             type="button"
             variant={destructive ? "destructive" : "default"}
-            className={destructive ? "bg-destructive hover:bg-destructive/90 text-white border-0 rounded-2xl squishy cursor-pointer shadow-md shadow-red-200/20 dark:shadow-none" : "rounded-2xl squishy cursor-pointer"}
+            className={destructive ? "bg-destructive hover:bg-destructive/90 text-white border-0 rounded-xl cursor-pointer shadow-md shadow-red-200/20 dark:shadow-none" : "rounded-xl cursor-pointer"}
             onClick={handleConfirm}
           >
             {confirmText}
