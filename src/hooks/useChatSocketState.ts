@@ -248,9 +248,19 @@ export function useChatSocketState({
   useEffect(() => {
     if (!socket) return;
     socket.on("online_users", (users) => setOnlineUsers(users ?? []));
+    socket.on("profile_updated", (data) => {
+      setOnlineUsers((prev) =>
+        prev.map((u) =>
+          u.userId === data.userId
+            ? { ...u, username: data.username, avatar: data.avatar }
+            : u
+        )
+      );
+    });
     socket.emit("get_online_users");
     return () => {
       socket.off("online_users");
+      socket.off("profile_updated");
     };
   }, [socket]);
 

@@ -2,6 +2,7 @@ import { UserPlus, UserCheck, Clock } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { useSettingsStore } from "@/stores/settings-store";
 import { cn } from "@/lib/utils";
 import type { OnlineUser } from "@/types/user";
 import type { Friend } from "@/hooks";
@@ -31,6 +32,9 @@ export function OnlineUsersPanel({
   onSendFriendRequest,
   onRespondFriendRequest,
 }: OnlineUsersPanelProps) {
+  const storeUsername = useSettingsStore((s) => s.username);
+  const storeAvatar = useSettingsStore((s) => s.avatar);
+
   return (
     <div className={cn("flex flex-col h-full bg-transparent select-none font-sans", className)}>
       <h2 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-4 py-4 border-b border-border/80 bg-secondary/10 shrink-0 select-none">
@@ -39,6 +43,10 @@ export function OnlineUsersPanel({
       <ScrollArea className="flex-1 pr-1">
         <ul className="space-y-0.5 p-2 pb-4">
           {onlineUsers.map((user) => {
+            const isSelf = user.userId === currentUserId;
+            const displayUsername = isSelf ? storeUsername || user.username : user.username;
+            const displayAvatar = isSelf ? storeAvatar || user.avatar : user.avatar;
+
             const isFriend = friends.some((f) => f.userId === user.userId);
             const isPendingSent = pendingSent.some((p) => p.userId === user.userId);
             const isPendingReceived = pendingReceived.some((p) => p.userId === user.userId);
@@ -50,16 +58,16 @@ export function OnlineUsersPanel({
                 role="button"
                 tabIndex={0}
                 onClick={() =>
-                  user.userId !== currentUserId && onSelectUser(user)
+                  !isSelf && onSelectUser(user)
                 }
                 onKeyDown={(e) =>
                   e.key === "Enter" &&
-                  user.userId !== currentUserId &&
+                  !isSelf &&
                   onSelectUser(user)
                 }
                 className={cn(
                   "flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all border",
-                  user.userId === currentUserId
+                  isSelf
                     ? "bg-secondary/20 text-muted-foreground border-transparent cursor-default select-none"
                     : selectedUser?.userId === user.userId
                       ? "bg-primary text-primary-foreground border-transparent font-bold"
@@ -68,17 +76,17 @@ export function OnlineUsersPanel({
               >
                 <div className="relative shrink-0">
                   <Avatar className="h-7.5 w-7.5 border border-border/40">
-                    <AvatarImage src={user.avatar} alt="" />
+                    <AvatarImage src={displayAvatar} alt="" />
                     <AvatarFallback className="text-[10px] font-bold">
-                      {user.username?.charAt(0)?.toUpperCase() ?? "?"}
+                      {displayUsername?.charAt(0)?.toUpperCase() ?? "?"}
                     </AvatarFallback>
                   </Avatar>
                   <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full border border-card bg-emerald-500" />
                 </div>
                 
                 <span className="truncate text-xs font-semibold flex-1">
-                  {user.username}
-                  {user.userId === currentUserId && " (you)"}
+                  {displayUsername}
+                  {isSelf && " (you)"}
                 </span>
 
                 {user.userId !== currentUserId && (

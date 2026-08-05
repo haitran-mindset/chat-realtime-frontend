@@ -47,8 +47,6 @@ export function SocketProvider({
   useEffect(() => {
     if (!userId || !username) return;
 
-    SocketManager.connect(SOCKET_URL, { userId, username, avatar, email });
-
     const unsubscribe = SocketManager.subscribe((isConnected) => {
       setConnected(isConnected);
     });
@@ -57,6 +55,12 @@ export function SocketProvider({
       unsubscribe();
       SocketManager.disconnect();
     };
+  }, [userId]);
+
+  useEffect(() => {
+    if (userId && username) {
+      SocketManager.connect(SOCKET_URL, { userId, username, avatar, email });
+    }
   }, [userId, username, avatar, email]);
 
   const value: SocketContextValue = {

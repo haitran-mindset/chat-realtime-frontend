@@ -9,4 +9,9 @@ if (!supabaseUrl || !supabaseAnonKey || supabaseAnonKey === "your_supabase_anon_
   );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+  },
+});

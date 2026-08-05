@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils";
 import { Eye, EyeOff, Lock, Mail, CheckCircle } from "lucide-react";
 import logoImg from "@/assets/logo.jpg";
 
-export default function LoginScreen() {
+import { loginApi, signUpApi } from "@/lib/auth-api";
+
+export default function LoginScreen({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,23 +28,12 @@ export default function LoginScreen() {
     setIsLoading(true);
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password: password,
-        });
-
-        if (error) throw error;
-        toast.success("Successfully logged in!");
+        await loginApi(email.trim(), password);
+        if (onAuthSuccess) onAuthSuccess();
       } else {
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password: password,
-        });
-
-        if (error) throw error;
-
+        const data = await signUpApi(email.trim(), password);
         if (data.session) {
-          toast.success("Registration successful and logged in!");
+          if (onAuthSuccess) onAuthSuccess();
         } else {
           setSignUpSuccess(true);
           toast.success("Sign up successful! Please check your email for confirmation link.");

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Toaster } from "sonner";
 import { BrowserRouter } from "react-router-dom";
 import { SocketProvider } from "./context/SocketContext";
@@ -7,6 +7,7 @@ import ProfileSetupScreen from "./components/ProfileSetupScreen";
 import { AppRoutes } from "./routes";
 import { useSettingsStore } from "./stores/settings-store";
 import { supabase } from "./lib/supabase";
+import { getMeApi, updateProfileApi } from "./lib/auth-api";
 import type { User } from "@supabase/supabase-js";
 
 /**
@@ -22,6 +23,38 @@ export default function App() {
   const storeAvatar = useSettingsStore((s) => s.avatar);
   const setProfile = useSettingsStore((s) => s.setProfile);
   const resetProfile = useSettingsStore((s) => s.reset);
+
+
+
+  const checkAuth = useCallback(async () => {
+    setIsAuthLoading(true);
+    try {
+      const data = await getMeApi();
+      if (data && data.user) {
+        setSbUser(data.user);
+        if (data.profile && data.profile.username) {
+          setProfile({
+            username: data.profile.username,
+            avatar: data.profile.avatar,
+            bio: data.profile.bio ?? "",
+          });
+          setIsProfileSetup(true);
+        } else {
+          setIsProfileSetup(false);
+        }
+      } else {
+        setSbUser(null);
+        resetProfile();
+        setIsProfileSetup(false);
+      }
+    } catch {
+      setSbUser(null);
+      resetProfile();
+      setIsProfileSetup(false);
+    } finally {
+      setIsAuthLoading(false);
+    }
+  }, [setProfile, resetProfile]);
 
   useEffect(() => {
     // Theme initialization
@@ -40,65 +73,34 @@ export default function App() {
       }
     }
 
-    // 1. Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const user = session?.user ?? null;
-      setSbUser(user);
-      if (user) {
-        checkProfile(user.id);
-      } else {
-        setIsAuthLoading(false);
+    // 1. Clear legacy localStorage keys if any
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("sb-") && key.endsWith("-auth-token")) {
+        localStorage.removeItem(key);
       }
     });
 
-    // 2. Listen to auth changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      const user = session?.user ?? null;
-      setSbUser(user);
-      if (user) {
-        checkProfile(user.id);
-      } else {
-        resetProfile();
-        setIsProfileSetup(false);
-        setIsAuthLoading(false);
-      }
-    });
+    // 2. Fetch user from HttpOnly Cookie via NestJS backend
+    checkAuth();
+  }, [checkAuth]);
 
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const checkProfile = async (userId: string) => {
+
+  const handleProfileComplete = async (username: string, avatar: string) => {
     try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("username, avatar, bio")
-        .eq("id", userId)
-        .single();
-
-      if (data && !error) {
-        setProfile({
-          username: data.username,
-          avatar: data.avatar,
-          bio: data.bio ?? "",
-        });
-        setIsProfileSetup(true);
-      } else {
-        setIsProfileSetup(false);
-      }
+      await updateProfileApi(username, avatar);
     } catch {
-      setIsProfileSetup(false);
-    } finally {
-      setIsAuthLoading(false);
+      // Ignore
     }
-  };
-
-  const handleProfileComplete = (username: string, avatar: string) => {
     setProfile({ username, avatar, bio: "" });
     setIsProfileSetup(true);
+  };
+
+  const handleSignOut = () => {
+    window.history.pushState({}, "", "/");
+    setSbUser(null);
+    setIsProfileSetup(false);
+    resetProfile();
   };
 
   if (isAuthLoading) {
@@ -113,7 +115,7 @@ export default function App() {
     <>
       <Toaster position="top-right" richColors duration={3000} />
       {!sbUser ? (
-        <LoginScreen />
+        <LoginScreen onAuthSuccess={checkAuth} />
       ) : !isProfileSetup ? (
         <ProfileSetupScreen
           email={sbUser.email || ""}
@@ -131,6 +133,7 @@ export default function App() {
               userId={sbUser.id}
               displayUsername={storeUsername}
               displayAvatar={storeAvatar}
+              onSignOut={handleSignOut}
             />
           </BrowserRouter>
         </SocketProvider>

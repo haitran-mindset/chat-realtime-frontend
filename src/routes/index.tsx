@@ -12,6 +12,7 @@ export interface AppRoutesProps {
   userId: string;
   displayUsername: string;
   displayAvatar: string;
+  onSignOut?: () => void;
 }
 
 /**
@@ -21,6 +22,7 @@ export function AppRoutes({
   userId,
   displayUsername,
   displayAvatar,
+  onSignOut,
 }: AppRoutesProps) {
   return (
     <Routes>
@@ -41,6 +43,7 @@ export function AppRoutes({
             currentUserId={userId}
             currentUsername={displayUsername}
             currentAvatar={displayAvatar}
+            onSignOut={onSignOut}
           />
         }
       />

@@ -83,7 +83,17 @@ class SocketManagerImpl {
 
     if (this.socket) {
       const q = this.socket.io.opts.query as Record<string, string> | undefined;
-      if (q?.userId === options.userId && q?.username === options.username) {
+      if (q?.userId === options.userId) {
+        if (q.username !== options.username || q.avatar !== options.avatar) {
+          q.username = options.username;
+          if (options.avatar !== undefined) q.avatar = options.avatar;
+          if (this.socket.connected) {
+            this.socket.emit("updateProfile", {
+              username: options.username,
+              avatar: options.avatar ?? "",
+            });
+          }
+        }
         return;
       }
       this.destroySocket();

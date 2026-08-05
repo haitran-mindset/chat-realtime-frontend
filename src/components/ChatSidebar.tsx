@@ -39,6 +39,7 @@ interface ChatSidebarProps {
   onKickMember: (roomId: string, targetUserId: string) => void;
   roomInvitations: RoomInvitation[];
   onRespondRoomInvite: (roomId: string, accept: boolean) => void;
+  onOpenSettings?: () => void;
 }
 
 export interface RoomInvitation {
@@ -77,6 +78,7 @@ export default function ChatSidebar({
   onKickMember,
   roomInvitations,
   onRespondRoomInvite,
+  onOpenSettings,
 }: ChatSidebarProps) {
   const myUsername = useSettingsStore((s) => s.username);
   const myAvatar = useSettingsStore((s) => s.avatar);
@@ -466,7 +468,7 @@ export default function ChatSidebar({
                           <Button
                             variant="ghost"
                             className={cn(
-                              "h-5 w-5 opacity-0 group-hover:opacity-100 rounded-md transition-all p-0 shrink-0 cursor-pointer",
+                              "h-5 w-5 rounded-md transition-all p-0 shrink-0 cursor-pointer",
                               isActive
                                 ? "text-white/80 hover:text-white hover:bg-white/10"
                                 : "text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10"
@@ -540,13 +542,14 @@ export default function ChatSidebar({
             </span>
           </div>
         </div>
-        <Link
-          to={ROUTES.SETTINGS}
-          className="flex items-center justify-center h-7 w-7 rounded-lg hover:bg-secondary border border-transparent hover:border-border/30 text-muted-foreground hover:text-primary transition-all shrink-0"
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          className="flex items-center justify-center h-7 w-7 rounded-lg hover:bg-secondary border border-transparent hover:border-border/30 text-muted-foreground hover:text-primary transition-all shrink-0 cursor-pointer"
           title="Settings"
         >
           <Settings className="h-4 w-4" />
-        </Link>
+        </button>
       </div>
 
       <ConfirmDialog

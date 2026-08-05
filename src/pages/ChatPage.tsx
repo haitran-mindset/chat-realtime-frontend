@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ROUTES } from "@/routes";
-import { Settings } from "lucide-react";
 import { useSocket } from "../context/SocketContext";
 import { ChatLayout } from "../components/ChatLayout";
-import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import SettingsModal from "../components/SettingsModal";
 import { useSocketStore } from "@/lib/socket";
 import { useSettingsStore } from "@/stores/settings-store";
+import { cn } from "@/lib/utils";
 import {
   useChatSocketState,
   useChatActions,
@@ -18,6 +16,7 @@ interface ChatPageProps {
   currentUsername: string;
   currentUserId: string;
   currentAvatar: string;
+  onSignOut?: () => void;
 }
 
 /**
@@ -28,11 +27,13 @@ export default function ChatPage({
   currentUsername,
   currentUserId,
   currentAvatar,
+  onSignOut,
 }: ChatPageProps) {
   const { socket, connected, emitSafe } = useSocket();
   const queueLength = useSocketStore((s) => s.queueLength);
   const reconnecting = useSocketStore((s) => s.reconnecting);
   const [selectedUser, setSelectedUser] = useState<OnlineUser | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const isAdmin = useSettingsStore((s) => s.role) === "ADMIN";
 
@@ -81,91 +82,95 @@ export default function ChatPage({
   });
 
   const headerExtra = (
-    <div className="flex items-center gap-3">
-      {/* Status Pill */}
+    <div className="flex items-center gap-2">
+      {/* Premium Connection Status Pill */}
       <div
-        className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold shadow-sm select-none transition-all duration-300 ${
+        className={cn(
+          "flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold shadow-xs select-none transition-all duration-300 backdrop-blur-md",
           connected
-            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600"
-            : "bg-destructive/10 border-destructive/25 text-destructive animate-pulse"
-        }`}
+            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500 shadow-emerald-500/5"
+            : reconnecting
+            ? "bg-amber-500/10 border-amber-500/30 text-amber-500 animate-pulse"
+            : "bg-destructive/10 border-destructive/30 text-destructive animate-pulse"
+        )}
       >
-        <span
-          className={`w-2 h-2 rounded-full ${connected ? "bg-emerald-500" : "bg-destructive"} ${
-            connected ? "" : "animate-ping"
-          }`}
-        />
-        <span className="hidden sm:inline">
-          {reconnecting ? "Reconnecting…" : connected ? "Connected" : "Offline"}
+        <span className="relative flex h-2.5 w-2.5">
+          {connected ? (
+            <>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-xs" />
+            </>
+          ) : reconnecting ? (
+            <>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500" />
+            </>
+          ) : (
+            <>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-destructive" />
+            </>
+          )}
         </span>
+
+        <span className="font-extrabold tracking-tight text-[11px]">
+          {reconnecting ? "Reconnecting…" : connected ? "Live Realtime" : "Offline"}
+        </span>
+
         {queueLength > 0 && (
-          <span className="bg-amber-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold ml-1">
+          <span className="bg-amber-500 text-white text-[9px] px-1.5 py-0.2 rounded-full font-extrabold ml-0.5">
             {queueLength}
           </span>
         )}
       </div>
-
-      {/* Settings Button */}
-      <Link
-        to={ROUTES.SETTINGS}
-        className="flex items-center justify-center h-9 w-9 rounded-2xl bg-card hover:bg-secondary border border-border text-muted-foreground hover:text-primary transition-all duration-300 squishy"
-        title="Settings"
-      >
-        <Settings className="h-4 w-4" />
-      </Link>
-
-      {/* Profile Capsule */}
-      <Link
-        to={ROUTES.SETTINGS}
-        className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-card hover:bg-secondary border border-border transition-all duration-300 squishy"
-      >
-        <Avatar className="h-6 w-6 rounded-xl border border-border shrink-0">
-          <AvatarImage src={currentAvatar} alt="" className="rounded-xl" />
-          <AvatarFallback className="text-[10px] bg-primary/10 text-primary font-bold rounded-xl">
-            {currentUsername?.charAt(0)?.toUpperCase() ?? "?"}
-          </AvatarFallback>
-        </Avatar>
-        <span className="text-foreground font-bold text-xs sm:text-sm truncate max-w-[80px] sm:max-w-[120px]">
-          {currentUsername}
-        </span>
-      </Link>
     </div>
   );
 
   return (
-    <ChatLayout
-      headerTitle="WeHeyChat 🌸"
-      headerExtra={headerExtra}
-      rooms={chatState.rooms}
-      currentRoom={chatState.currentRoom}
-      onJoinRoom={actions.joinRoom}
-      onCreateRoom={actions.createRoom}
-      onRenameRoom={actions.renameRoom}
-      onDeleteRoom={actions.deleteRoom}
-      onlineUsers={chatState.onlineUsers}
-      currentUserId={currentUserId}
-      selectedUser={selectedUser}
-      onSelectUser={actions.handleSelectUser}
-      socket={socket}
-      messages={displayMessages}
-      typingUsers={chatState.typingUsers}
-      onSendMessage={actions.sendMessage}
-      onTyping={actions.sendTyping}
-      connected={connected}
-      friends={chatState.friends}
-      pendingSent={chatState.pendingSent}
-      pendingReceived={chatState.pendingReceived}
-      onSendFriendRequest={actions.sendFriendRequest}
-      onRespondFriendRequest={actions.respondToFriendRequest}
-      onRemoveFriend={actions.removeFriend}
-      isAdmin={isAdmin}
-      onClearHistory={handleClearHistory}
-      onInviteToRoom={handleInviteToRoom}
-      onExitRoom={actions.exitRoom}
-      onKickMember={actions.kickMember}
-      roomInvitations={chatState.roomInvitations}
-      onRespondRoomInvite={actions.respondToRoomInvite}
-    />
+    <>
+      <ChatLayout
+        headerTitle="WeHeyChat 🌸"
+        headerExtra={headerExtra}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        rooms={chatState.rooms}
+        currentRoom={chatState.currentRoom}
+        onJoinRoom={actions.joinRoom}
+        onCreateRoom={actions.createRoom}
+        onRenameRoom={actions.renameRoom}
+        onDeleteRoom={actions.deleteRoom}
+        onlineUsers={chatState.onlineUsers}
+        currentUserId={currentUserId}
+        selectedUser={selectedUser}
+        onSelectUser={actions.handleSelectUser}
+        socket={socket}
+        messages={displayMessages}
+        typingUsers={chatState.typingUsers}
+        onSendMessage={actions.sendMessage}
+        onTyping={actions.sendTyping}
+        connected={connected}
+        friends={chatState.friends}
+        pendingSent={chatState.pendingSent}
+        pendingReceived={chatState.pendingReceived}
+        onSendFriendRequest={actions.sendFriendRequest}
+        onRespondFriendRequest={actions.respondToFriendRequest}
+        onRemoveFriend={actions.removeFriend}
+        isAdmin={isAdmin}
+        onClearHistory={handleClearHistory}
+        onInviteToRoom={handleInviteToRoom}
+        onExitRoom={actions.exitRoom}
+        onKickMember={actions.kickMember}
+        roomInvitations={chatState.roomInvitations}
+        onRespondRoomInvite={actions.respondToRoomInvite}
+      />
+      <SettingsModal
+        open={isSettingsOpen}
+        onOpenChange={setIsSettingsOpen}
+        currentUserId={currentUserId}
+        currentUsername={currentUsername}
+        currentAvatar={currentAvatar}
+        onSignOut={onSignOut}
+      />
+    </>
   );
 }
 
